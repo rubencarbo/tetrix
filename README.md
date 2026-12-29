@@ -1,6 +1,6 @@
 # Tetrix 3D
 
-Juego de bloques para móvil hecho con Three.js, con 10 mundos visuales. Sin compilación: sirve la carpeta y abre `index.html`.
+Juego de bloques para móvil hecho con Three.js, con 10 mundos visuales. Sin compilación.
 
 - `js/game.js`: reglas (tablero, giros SRS, puntuación) y el jugador automático de la portada
 - `js/themes.js`: los 10 mundos; para añadir otro, agrega un objeto a `THEMES` y su miniatura en `thumbs/`
@@ -13,19 +13,28 @@ Juego de bloques para móvil hecho con Three.js, con 10 mundos visuales. Sin com
 
 Three.js se carga desde jsDelivr (0.160.0).
 
-## Publicar en Firebase
+## Trabajar en local
 
-El proyecto es `t-trix` (`.firebaserc`).
-
-1. En la [consola de Firebase](https://console.firebase.google.com): crea el proyecto, registra una **app web**, crea una **Realtime Database** (en modo bloqueado) y activa **Authentication > Anónimo**.
-2. En esta carpeta:
+Necesitas [Node.js](https://nodejs.org) 20 o superior. En la terminal de VS Code, dentro de la carpeta:
 
 ```bash
-npx firebase-tools login
-npx firebase-tools deploy --only hosting,database
+npm install
+npm run login
+npm run dev
 ```
 
-No hay que copiar `firebaseConfig`: Firebase Hosting la sirve en `/__/firebase/init.json`. Fuera de Firebase Hosting, el botón «Dos jugadores» no aparece.
+Abre <http://localhost:5173>. No hay compilación: guarda un archivo y recarga.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Juego en local, con la base de datos real de `t-trix` |
+| `npm run dev:movil` | Igual, pero accesible desde un móvil en la misma wifi (`http://IP-del-ordenador:5173`) |
+| `npm run emuladores` | Todo en local, sin tocar la base real, en el puerto 5050 (requiere Java) |
+| `npm run deploy` | Publica la web y las reglas de la base de datos |
+| `npm run deploy:web` | Publica solo la web |
+| `npm run deploy:reglas` | Publica solo las reglas |
+
+El duelo necesita que las reglas estén publicadas y el acceso anónimo activado en Firebase Authentication.
 
 ## Pruebas del duelo
 
