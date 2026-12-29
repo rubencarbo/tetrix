@@ -5,6 +5,9 @@
 <title>Tetrix 3D</title>
 <meta name="claude:search" content="Juego de bloques que caen, al estilo Tetris, en 3D con Three.js y pensado para el móvil. Se elige entre diez mundos visuales (neón, gominola, vitral, papel, ladrillos, biomas, órbita, tinta, magma y píxel), se ve cada demo jugando sola y se juega con gestos, botones o teclado. Tiene modo de dos jugadores online por sala, disponible en su web.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tetrix">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee&family=Caprasimo&family=Grenze+Gotisch:wght@700&family=Michroma&family=Outfit:wght@400;600;700&family=Press+Start+2P&family=Silkscreen&family=Tilt+Neon&family=Titan+One&family=Yuji+Boku&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -15,20 +18,22 @@
 
 <header id="brand">
   <h1>Tetrix</h1>
-  <button id="snd" class="ico" aria-label="Sonido" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
+  <button id="snd" class="ico" aria-label="Ajustes" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
 </header>
-<div id="mix" role="group" aria-label="Sonido" hidden><button id="muOn" role="switch">Música<i></i></button><button id="fxOn" role="switch">Efectos<i></i></button></div>
+<div id="mix" role="group" aria-label="Ajustes" hidden><button id="muOn" role="switch">Música<i></i></button><button id="fxOn" role="switch">Efectos<i></i></button><button id="padOn" role="switch">Botones<i></i></button><button id="fullOn" role="switch" hidden>Pantalla completa<i></i></button></div>
 
 <section id="hud" aria-label="Marcador">
   <button id="hold" class="slot" aria-label="Guardar pieza"><small>Guardar</small></button>
   <div id="stats"><strong id="score">0</strong><span id="meta">Nivel 1 · 0 líneas</span></div>
   <div id="next" class="slot"><small>Siguientes</small></div>
   <button id="pause" class="ico" aria-label="Pausa"><svg viewBox="0 0 24 24"><path class="p" d="M8 5v14M16 5v14" stroke-width="3.500"/><path class="x" d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <div id="rival" role="img" aria-label="Tablero de tu rival"><canvas id="foe" width="120" height="240"></canvas><small>Rival</small></div>
+  <button id="rival" aria-label="Tablero de tu rival. Pulsa para cambiar su tamaño"><canvas id="foe" width="120" height="240"></canvas><small>Rival<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></small></button>
 </section>
 <div id="toast" aria-live="polite"></div>
 <div id="count" aria-live="assertive"></div>
 
+<div id="deck">
+<button id="tog" aria-label="Ocultar botones" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 <nav id="pad" aria-label="Controles">
   <button data-a="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></svg></button>
   <button data-a="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7"/></svg></button>
@@ -36,6 +41,7 @@
   <button data-a="drop" aria-label="Soltar"><svg viewBox="0 0 24 24"><path d="M12 3v11m-6-5 6 6 6-6M5 20h14"/></svg></button>
   <button data-a="rotate" class="main" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg></button>
 </nav>
+</div>
 
 <section id="panel">
   <div id="info">

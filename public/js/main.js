@@ -51,10 +51,25 @@
     if (!quiet) { try { history.replaceState(null, '', '#' + th.id); } catch {} }
   }
   function title() { $('name').textContent = state === 'over' && duel ? (duel.won ? '¡Ganas!' : 'Pierdes') : th.name; }
+  // Vertical: marcador arriba y botones abajo. Apaisado: a los lados, y el tablero ocupa toda la altura.
   function layout() {
-    const W = innerWidth, H = innerHeight, top = (state === 'play' ? $('hud') : $('brand')).getBoundingClientRect().bottom + 8, bot = (state === 'play' ? $('pad') : $('panel')).getBoundingClientRect().top - 8;
-    view.resize({ l: 8, r: W - 8, t: top, b: Math.max(top + 120, bot) });
+    const W = innerWidth, H = innerHeight, play = state === 'play', wide = W >= H, tight = play && (!pad || !!document.fullscreenElement), m = tight ? 2 : 8;
+    if (play && wide) view.resize({ l: 250, r: Math.max(W - 250, 350), t: m, b: H - m }, tight);
+    else {
+      const top = (play ? $('hud') : $('brand')).getBoundingClientRect().bottom + m, bot = (play ? $('deck') : $('panel')).getBoundingClientRect().top - m;
+      view.resize({ l: m, r: W - m, t: top, b: Math.max(top + 120, bot) }, tight);
+    }
+    root.style.setProperty('--half', Math.round(view.unit * 5.7) + 'px');
   }
+  // Botones en pantalla: visibles en táctil y ocultos con ratón, salvo que el jugador elija otra cosa
+  let pad = store.get('pad', !matchMedia('(hover:hover) and (pointer:fine)').matches);
+  function setPad(v, save) {
+    pad = v; document.body.dataset.pad = v ? 'on' : 'off'; $('padOn').setAttribute('aria-checked', v); $('tog').setAttribute('aria-expanded', v); $('tog').setAttribute('aria-label', v ? 'Ocultar botones' : 'Mostrar botones');
+    if (!save) return; store.set('pad', v); layout(); if (!v && state === 'play') say('Gestos', 'Toca: girar · Arrastra: mover · Desliza abajo: soltar · Arriba: guardar');
+  }
+  // Tamaño del tablero rival: pequeño, mediano o grande
+  let foeSize = store.get('rival', 1);
+  function setFoe(n, save) { foeSize = n % 3; document.body.dataset.foe = foeSize; if (save) { store.set('rival', foeSize); layout(); } }
   function show(s) {
     state = s; Sound.mood(s); $('mix').hidden = true; document.body.dataset.state = s; const p = s === 'pause', o = s === 'over';
     $('go').textContent = p ? 'Continuar' : o ? 'Otra partida' : 'Jugar';
@@ -173,6 +188,11 @@
   const snd = () => {
     $('snd').setAttribute('aria-pressed', Sound.on || Sound.music); $('fxOn').setAttribute('aria-checked', Sound.on); $('muOn').setAttribute('aria-checked', Sound.music);
   };
+  $('tog').onclick = $('padOn').onclick = () => setPad(!pad, true); $('rival').onclick = () => setFoe(foeSize + 1, true); setPad(pad); setFoe(foeSize);
+  if (document.fullscreenEnabled) { // iPhone no lo permite en páginas web: allí no aparece
+    const f = $('fullOn'), sync = () => { f.setAttribute('aria-checked', !!document.fullscreenElement); if (view?.th) layout(); }; f.hidden = false; sync();
+    f.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); document.addEventListener('fullscreenchange', sync);
+  }
   $('snd').onclick = () => { $('mix').hidden = !$('mix').hidden; };
   $('muOn').onclick = () => { Sound.setMusic(!Sound.music); store.set('music', Sound.music); snd(); };
   $('fxOn').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on); Sound.wake(); Sound.play('pick'); snd(); };

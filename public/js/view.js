@@ -51,15 +51,16 @@ class View {
     this.resize();
   }
   // --- Encuadre: el tablero ocupa la región libre entre marcador y controles ---
-  resize(region) {
-    if (region) this.region = region;
+  // tight: recorta el margen alrededor del marco para ver las piezas más grandes
+  resize(region, tight = this.tight) {
+    if (region) this.region = region; this.tight = tight;
     const w = this.w = innerWidth, h = this.h = innerHeight; if (!this.th || !w || !h) return;
     this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); aspect.value = w / h;
     const { fov, dir } = this.th.cam, c = this.cam, R = this.region; c.fov = fov; c.aspect = w / h; c.clearViewOffset(); c.updateProjectionMatrix();
-    this.dir = new THREE.Vector3(...dir).normalize(); this.top = 10.3;
+    this.dir = new THREE.Vector3(...dir).normalize(); const X = tight ? 5.3 : 5.7, bottom = tight ? -10.3 : -10.7, top = tight ? 10.05 : 10.3;
     const box = () => {
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (const x of [-5.7, 5.7]) for (const y of [-10.7, this.top]) for (const z of [-.5, .5]) { this.v.set(x, y, z).project(c); const X = (this.v.x + 1) / 2 * w, Y = (1 - this.v.y) / 2 * h; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+      for (const x of [-X, X]) for (const y of [bottom, top]) for (const z of [-.5, .5]) { this.v.set(x, y, z).project(c); const px = (this.v.x + 1) / 2 * w, Y = (1 - this.v.y) / 2 * h; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
       return [x0, x1, y0, y1];
     };
     let lo = 12, hi = 800;
