@@ -7,8 +7,8 @@ const Net = {
   // Dirección de la base de datos (región europea), por si init.json no la incluye. No es un dato secreto.
   dbURL: 'https://t-trix-default-rtdb.europe-west1.firebasedatabase.app',
   cfg: null, db: null, uid: null, code: null, host: false, skew: 0, room: null, on: () => {},
-  // `npm run dev` (puerto 5173) usa la base de datos real; en otro puerto local se usan los emuladores
-  local: ['localhost', '127.0.0.1'].includes(location.hostname) && location.port !== '5173',
+  // Emuladores solo en su puerto (5050) y en el de las pruebas (8123); `npm run dev` usa la base de datos real
+  local: ['localhost', '127.0.0.1'].includes(location.hostname) && ['5050', '8123'].includes(location.port),
 
   // ¿La página está en Firebase Hosting?
   async probe() {

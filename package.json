@@ -5,8 +5,8 @@
   "description": "Juego de bloques 3D para móvil con 10 mundos y duelo online",
   "scripts": {
     "login": "firebase login",
-    "dev": "firebase serve --only hosting --port 5173",
-    "dev:movil": "firebase serve --only hosting --port 5173 --host 0.0.0.0",
+    "dev": "node dev.js",
+    "dev:movil": "node dev.js --movil",
     "emuladores": "firebase emulators:start",
     "deploy": "firebase deploy --only hosting,database",
     "deploy:web": "firebase deploy --only hosting",

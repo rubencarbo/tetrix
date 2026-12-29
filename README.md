@@ -19,11 +19,12 @@ Necesitas [Node.js](https://nodejs.org) 20 o superior. En la terminal de VS Code
 
 ```bash
 npm install
-npm run login
 npm run dev
 ```
 
-Abre <http://localhost:5173>. No hay compilación: guarda un archivo y recarga.
+Abre <http://localhost:5173>. La terminal se queda ocupada mientras el servidor funciona; se para con `Ctrl + C`. No hay compilación: guarda un archivo y recarga.
+
+Para publicar, inicia sesión una vez con `npm run login`.
 
 | Comando | Qué hace |
 |---|---|
