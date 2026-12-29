@@ -35,6 +35,9 @@ class View {
     }, !!px);
     this.ghost = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, opacity: px ? 1 : .8 }), 4);
     this.ghost.frustumCulled = false; this.ghost.renderOrder = 3; this.ghost.setColorAt(0, this.col); this.scene.add(this.ghost);
+    // Aviso de basura en camino: barra a la izquierda del tablero
+    this.warn = new THREE.Mesh(new THREE.PlaneGeometry(.3, 1).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: th.lcd ? '#000' : '#ff1f3d', depthTest: false, transparent: true }));
+    this.warn.renderOrder = 9; this.warn.position.set(-5.2, -10, .5); this.scene.add(this.warn);
     // Partículas
     const g = new THREE.BufferGeometry(); this.pa = { p: new Float32Array(MAXP * 3), c: new Float32Array(MAXP * 4), s: new Float32Array(MAXP) };
     g.setAttribute('position', new THREE.BufferAttribute(this.pa.p, 3)); g.setAttribute('col', new THREE.BufferAttribute(this.pa.c, 4)); g.setAttribute('size', new THREE.BufferAttribute(this.pa.s, 1));
@@ -115,6 +118,8 @@ class View {
     if (c.t < end) this.push(c.type, c.px, c.py, c.z, sx, sy, f, c.rx, c.ry, c.rz);
     return c.t < end;
   }
+  // La basura empuja la pila: las fichas parten de su sitio anterior
+  reflow(game) { game.board.forEach((r, y) => r.forEach((c, x) => { if (c && c.px !== undefined && c.set) { c.px = x - 4.5; c.py = y - 9.5; c.v = 0; } })); }
   push(type, x, y, z, sx = 1, sy = sx, f = 1, rx = 0, ry = 0, rz = 0) {
     const set = this.hud ? this.minis : this.layers, k = this.hud ? this.nm : this.n, n = k[type]; if (n >= (this.hud ? 12 : CAP)) return; k[type]++; const o = this.o;
     for (const m of set[type]) {
@@ -151,7 +156,7 @@ class View {
   }
   // --- Fotograma ---
   frame(game, dt, hud) {
-    time.value += dt; this.n = Array(7).fill(0); this.nm = Array(7).fill(0); this.slots ||= {}; this.wait = Math.max(0, (this.wait || 0) - dt);
+    time.value += dt; this.n = Array(8).fill(0); this.nm = Array(8).fill(0); this.slots ||= {}; this.wait = Math.max(0, (this.wait || 0) - dt);
     // cámara: balanceo suave, golpe y temblor
     const sw = this.calm ? 0 : this.th.cam.sway, T = time.value, sh = this.calm || this.th.lcd ? 0 : this.shake; this.shake = Math.max(0, this.shake - dt * .6);
     this.place(this.dist, Math.sin(T * .35) * sw * 1.3 + rnd(-sh, sh), Math.sin(T * .27 + 1) * sw * .7 + rnd(-sh, sh));
@@ -162,6 +167,7 @@ class View {
       const at = game.cellsOf(), gy = game.ghostY() - game.cur.y; at.forEach(([x, y], i) => this.cell(game.cur.cells[i], x, y, dt, true));
       if (gy) for (const [x, y] of at) { this.o.position.set(x - 4.5, y + gy - 9.5, .02); this.o.rotation.set(0, 0, 0); this.o.scale.setScalar(1); this.o.updateMatrix(); this.ghost.setMatrixAt(gn, this.o.matrix); this.ghost.setColorAt(gn++, this.col.set(this.th.lcd ? '#555' : this.th.colors[game.cur.type])); }
     }
+    const wy = Math.min(20, game.pending || 0); this.warn.visible = wy > 0; this.warn.scale.y = wy; this.warn.material.opacity = .8 + .2 * Math.sin(time.value * 9);
     this.ghost.count = gn; this.ghost.instanceMatrix.needsUpdate = this.ghost.instanceColor.needsUpdate = true;
     this.dying = this.dying.filter(c => this.die(c, dt));
     if (hud) { this.hud = true; this.mini(game.hold, hud.hold); this.mini(game.queue[0], hud.next, 2, 0); this.mini(game.queue[1], hud.next, 2, 1); this.hud = false; }

@@ -58,6 +58,30 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 #toast.show{animation:pop 1.1s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.1)}30%{transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
 
+/* Duelo */
+#two{grid-column:1/-1}
+#lobby{padding:0 16px 12px}
+#lobby .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#lobby h2{margin:0;font:400 30px/1.05 var(--font)}
+#ask,#wait{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:center}
+.cta{min-height:52px;padding:0 20px;border-radius:26px;background:var(--go);color:var(--go-ink);font-size:17px;font-weight:700}
+.join{display:flex;gap:8px}
+#code{flex:1;width:100%;height:52px;border:0;border-radius:26px;padding:0 6px;background:var(--btn);color:var(--btn-ink);font:700 18px Outfit,system-ui,sans-serif;text-align:center;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+#code::placeholder{color:inherit;opacity:.7;text-transform:none}#code:focus-visible{outline:3px solid var(--go)}
+.join .alt{min-height:52px;padding:0 16px;border-radius:26px}
+#room{font:700 36px/1 Outfit,system-ui,sans-serif;letter-spacing:.12em;text-align:center;-webkit-user-select:text;user-select:text}
+#msg{margin:10px 0 0;min-height:21px;font-weight:400;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#msg.bad{font-weight:700}
+#rival,#hud .x,[data-duel] #hud .p{display:none}[data-duel] #hud .x{display:inline}
+[data-duel] #hud{display:grid;grid-template-columns:62px minmax(0,1fr) 44px 60px;grid-template-rows:58px 54px;height:128px}
+[data-duel] #hold{grid-area:1/1/3;width:auto}[data-duel] #stats{grid-area:1/2}[data-duel] #next{grid-area:2/2/3/4;width:auto}[data-duel] #next small{display:none}
+[data-duel] #hud .ico{grid-area:1/3}
+[data-duel] #rival{display:block;grid-area:1/4/3;position:relative}
+#foe{width:60px;height:120px;border-radius:8px;display:block;box-shadow:0 0 0 2px var(--ink)}
+#rival small{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font-size:13px;line-height:1;text-shadow:0 0 6px var(--bg),0 0 3px var(--bg)}
+#rival.off{opacity:.4}
+#count{position:absolute;top:36%;left:0;right:0;text-align:center;pointer-events:none;color:var(--pop);font:400 92px/1 var(--font);text-shadow:0 0 18px var(--pop-bg),0 3px 8px var(--pop-bg)}
+
 /* Ajustes por tipografía */
 [data-theme=orbita] #info h2,[data-theme=orbita] #score,[data-theme=pixel] #score{font-size:20px}[data-theme=pixel] #score{font-size:16px;line-height:1.6}
 [data-theme=orbita] #info h2,[data-theme=pixel] #info h2{font-size:25px}

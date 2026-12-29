@@ -1,5 +1,6 @@
 // Los 10 mundos. Cada uno define cámara, bloques, escenario, partículas y cómo mueren las líneas.
-// build(k) devuelve { blocks: 7 listas de capas {geo, mat, flat?, order?}, update?(dt, k) }.
+// colors sigue el orden I O T S Z J L y termina con el gris de los bloques de basura.
+// build(k) devuelve { blocks: 8 listas de capas {geo, mat, flat?, order?}, update?(dt, k) }.
 const same = (colors, f) => colors.map((c, i) => [].concat(f(c, i)));
 const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, ...o });
@@ -8,7 +9,7 @@ const THEMES = [
   {
     id: 'neon', name: 'Neón', desc: 'Autopista retro bajo un sol eléctrico',
     font: '"Tilt Neon"', ui: { ink: '#eafcff', bg: '#07041c', btn: 'rgba(12,10,48,.72)', btnInk: '#7df3ff', go: '#ff2f8e', goInk: '#fff', r: '18px' },
-    colors: ['#19e8ff', '#ffe14a', '#c45bff', '#3dff9a', '#ff3b5c', '#4a7dff', '#ff9430'],
+    colors: ['#19e8ff', '#ffe14a', '#c45bff', '#3dff9a', '#ff3b5c', '#4a7dff', '#ff9430', '#9aa3b8'],
     cam: { fov: 42, dir: [0, -.1, 1], sway: .5 }, bloom: .8, glowFrom: .82, die: 'explode', sound: { wave: 'sawtooth', base: 196, vol: .55 }, part: { add: 1, size: .34, grav: -4 },
     build(k) {
       k.add(Kit.sky(`float h=-.2;vec2 s=p-vec2(0.,.13);
@@ -31,7 +32,7 @@ vec3 o=c*(.1+.34*smoothstep(-.3,.15,e))+mix(c,vec3(1.),.2)*l*1.05+c*i*.5;o*=vN.z
   {
     id: 'gominola', name: 'Gominola', desc: 'Gelatina brillante que se aplasta y rebota',
     font: '"Bagel Fat One"', ui: { ink: '#7a1148', bg: '#ffc4dc', btn: 'rgba(255,255,255,.78)', btnInk: '#e0257f', go: '#e0257f', goInk: '#fff', r: '28px' },
-    colors: ['#18c7f0', '#ffc21a', '#a24bf2', '#4fd62c', '#ff2f5b', '#2f6bff', '#ff7a1a'],
+    colors: ['#18c7f0', '#ffc21a', '#a24bf2', '#4fd62c', '#ff2f5b', '#2f6bff', '#ff7a1a', '#8a7284'],
     cam: { fov: 34, dir: [0, .1, 1], sway: .5 }, squash: 1, die: 'pop', sound: { wave: 'sine', base: 330, vol: 1.3 }, part: { size: .5, grav: -14, shape: 0 },
     build(k) {
       k.env('#fff4fa', '#ff9cc4', .9);
@@ -56,7 +57,7 @@ vec3 o=c*(.1+.34*smoothstep(-.3,.15,e))+mix(c,vec3(1.),.2)*l*1.05+c*i*.5;o*=vN.z
       };
       put(lolly('#ff4f8f', '#ffffff'), -6.6, 6.5, -3.5, 2.1, .3); put(lolly('#19c2e8', '#fff6b0'), 7.2, -1, -4, 1.9, -.25);
       put(donut('#ff7fb6'), 6.6, 9.6, -4, 1.5, .4); put(donut('#7b4a2e'), -7, -5, -4, 1.4, -.4); put(donut('#8fe0d0'), 5.2, -12.6, -1, 1.3, .3);
-      this.colors.forEach((c, i) => put(mesh(new THREE.SphereGeometry(.7, 24, 16), k.phys(c, { clearcoat: 1, roughness: .15 })), (i % 2 ? 1 : -1) * rnd(5.8, 9.5), -13 + i * 4, rnd(-6, -2), rnd(.6, 1.2), 0));
+      this.colors.slice(0, 7).forEach((c, i) => put(mesh(new THREE.SphereGeometry(.7, 24, 16), k.phys(c, { clearcoat: 1, roughness: .15 })), (i % 2 ? 1 : -1) * rnd(5.8, 9.5), -13 + i * 4, rnd(-6, -2), rnd(.6, 1.2), 0));
       const geo = Kit.roundBox(.98, .98, .95, .3, 4);
       return {
         blocks: same(this.colors, c => ({ geo, mat: k.phys(c, { roughness: .16, clearcoat: 1, clearcoatRoughness: .05, emissive: c, emissiveIntensity: .24 }), shadow: 1 })),
@@ -67,10 +68,10 @@ vec3 o=c*(.1+.34*smoothstep(-.3,.15,e))+mix(c,vec3(1.),.2)*l*1.05+c*i*.5;o*=vN.z
   {
     id: 'vitral', name: 'Vitral', desc: 'Cristal emplomado y luz de catedral',
     font: '"Grenze Gotisch"', ui: { ink: '#fff0cf', bg: '#120c16', btn: 'rgba(28,18,34,.8)', btnInk: '#ffd98a', go: '#c8203f', goInk: '#fff', r: '6px 6px 24px 24px' },
-    colors: ['#1fa9d8', '#ffbf2b', '#8a36d6', '#1fa85a', '#d81e3c', '#2347d0', '#f0701c'],
+    colors: ['#1fa9d8', '#ffbf2b', '#8a36d6', '#1fa85a', '#d81e3c', '#2347d0', '#f0701c', '#7d8794'],
     cam: { fov: 38, dir: [.02, .04, 1], sway: 1.1 }, bloom: .6, glowFrom: .85, die: 'shatter', sound: { wave: 'triangle', base: 262, vol: 1.4 }, part: { add: 1, size: .3, grav: -9, shape: 2 },
     build(k) {
-      const pal = this.colors.map(rgb);
+      const pal = this.colors.slice(0, 7).map(rgb);
       const wall = mesh(new THREE.PlaneGeometry(70, 60), Kit.shader(`uniform vec3 pal[7];vec3 pick(float h){int i=int(h*6.99);return i==0?pal[0]:i==1?pal[1]:i==2?pal[2]:i==3?pal[3]:i==4?pal[4]:i==5?pal[5]:pal[6];}
 void main(){vec2 p=vW.xy-vec2(0.,1.5);float r=length(p),a=atan(p.y,p.x)/6.28318+.5;vec3 c;float R=14.;
 if(r<R){float ring=floor(r/2.),n=ring<1.?1.:ring<3.?12.:ring<5.?24.:36.;float s=a*n+mod(ring,2.)*.5;float id=hash(vec2(ring,mod(floor(s),n)));float dx=min(fract(s),1.-fract(s))/n*6.28318*r,dr=min(fract(r/2.),1.-fract(r/2.))*2.;
@@ -84,8 +85,8 @@ float rim=smoothstep(.5,.3,abs(r-R));c=mix(c,vec3(.42,.32,.26)*(1.-.5*abs(r-R)),
       // Haces de luz
       const ray = (x, w, c, r) => { const m = mesh(new THREE.PlaneGeometry(w, 44), Kit.shader('uniform vec3 c;void main(){float e=smoothstep(0.,.5,vUv.x)*smoothstep(1.,.5,vUv.x);gl_FragColor=vec4(c,e*vUv.y*(.13+.05*sin(t*.7+vW.x)));}', { c: { value: rgb(c) } }, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), x, 3, 1.6); m.rotation.z = r; m.renderOrder = 6; k.add(m); };
       ray(-5, 5, '#ffcf70', -.42); ray(1, 3.4, '#ff6a80', -.36); ray(6, 5, '#7fc4ff', -.3);
-      const cut = ['abs(abs(q.x)-abs(q.y))*.7', 'abs(abs(q.x)+abs(q.y)-.4)*.7', 'min(abs(length(q)-.2),abs(length(q)<.2?9.:min(abs(q.x),abs(q.y))))', 'abs(q.x-q.y)*.7', 'abs(q.x+q.y)*.7', 'abs(max(abs(q.x),abs(q.y))-.21)', 'min(abs(length(q)-.3),length(q)<.3?9.:abs(abs(q.x)-abs(q.y))*.7)'];
-      const side = ['step(abs(q.x),abs(q.y))', 'step(abs(q.x)+abs(q.y),.4)', 'step(length(q),.2)', 'step(q.x,q.y)', 'step(q.x,-q.y)', 'step(max(abs(q.x),abs(q.y)),.21)', 'step(length(q),.3)'];
+      const cut = ['abs(abs(q.x)-abs(q.y))*.7', 'abs(abs(q.x)+abs(q.y)-.4)*.7', 'min(abs(length(q)-.2),abs(length(q)<.2?9.:min(abs(q.x),abs(q.y))))', 'abs(q.x-q.y)*.7', 'abs(q.x+q.y)*.7', 'abs(max(abs(q.x),abs(q.y))-.21)', 'min(abs(length(q)-.3),length(q)<.3?9.:abs(abs(q.x)-abs(q.y))*.7)', 'min(abs(q.x),abs(q.y))'];
+      const side = ['step(abs(q.x),abs(q.y))', 'step(abs(q.x)+abs(q.y),.4)', 'step(length(q),.2)', 'step(q.x,q.y)', 'step(q.x,-q.y)', 'step(max(abs(q.x),abs(q.y)),.21)', 'step(length(q),.3)', 'step(0.,q.x*q.y)'];
       const geo = Kit.roundBox(.99, .99, .5, .06, 2);
       return {
         blocks: same(this.colors, (c, i) => ({ geo, mat: Kit.shader(`uniform vec3 c;void main(){vec2 q=vUv-.5;float e=.5-max(abs(q.x),abs(q.y)),d=min(e-.035,${cut[i]});float f=${side[i]};
@@ -98,7 +99,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
   {
     id: 'papel', name: 'Papel', desc: 'Origami entre capas de cartulina recortada',
     font: '"Caprasimo"', ui: { ink: '#173a44', bg: '#f7e6cf', btn: '#fffaf0', btnInk: '#d9472f', go: '#d9472f', goInk: '#fff', r: '14px', hud: '#fffaf0', pop: '#fff3df', popBg: '#0f3640' },
-    colors: ['#3fb7c4', '#f6b73c', '#8a5fb0', '#6fae52', '#e2503f', '#2f6f9f', '#f08a4b'],
+    colors: ['#3fb7c4', '#f6b73c', '#8a5fb0', '#6fae52', '#e2503f', '#2f6f9f', '#f08a4b', '#8d8a80'],
     cam: { fov: 30, dir: [0, .02, 1], sway: 1 }, die: 'flutter', sound: { wave: 'triangle', base: 294, vol: 1.3 }, part: { size: .4, grav: -3, shape: 1 },
     build(k) {
       const grain = Kit.canvas(256, 256, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '90,60,40' : '255,255,255'},${rnd(.09)})`; g.fillRect(rnd(w), rnd(w), rnd(1, 4), 1); } });
@@ -134,7 +135,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
   {
     id: 'ladrillos', name: 'Ladrillos', desc: 'Piezas de plástico sobre la mesa de juegos',
     font: '"Titan One"', ui: { ink: '#1b1b1b', bg: '#ffcb1f', btn: '#ffffff', btnInk: '#d3161d', go: '#d3161d', goInk: '#fff', r: '12px', hud: '#ffffff' },
-    colors: ['#12a7e0', '#ffd012', '#8d2fa8', '#2fae3a', '#dd1a21', '#1450c4', '#ff7e14'],
+    colors: ['#12a7e0', '#ffd012', '#8d2fa8', '#2fae3a', '#dd1a21', '#1450c4', '#ff7e14', '#6f777e'],
     cam: { fov: 32, dir: [-.1, .3, 1], sway: .7 }, die: 'tumble', sound: { wave: 'square', base: 147, vol: .5 }, part: { size: .3, grav: -22, shape: 1 },
     build(k) {
       k.env('#ffffff', '#d9b36a', .55);
@@ -160,7 +161,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
   {
     id: 'biomas', name: 'Biomas', desc: 'Cubos de hierba, lava y hielo en una isla del cielo',
     font: '"Silkscreen"', ui: { ink: '#ffffff', bg: '#5cb8f2', btn: 'rgba(30,48,66,.82)', btnInk: '#ffffff', go: '#4c9a2a', goInk: '#fff', r: '4px', hud: 'rgba(20,38,56,.6)' },
-    colors: ['#8fe3f5', '#f0d264', '#a15be0', '#5fb53a', '#f2571c', '#2f62d8', '#a8692f'],
+    colors: ['#8fe3f5', '#f0d264', '#a15be0', '#5fb53a', '#f2571c', '#2f62d8', '#a8692f', '#8a8a8a'],
     cam: { fov: 38, dir: [.16, .34, 1], sway: 1.3 }, die: 'crumble', sound: { wave: 'square', base: 165, vol: .5 }, part: { size: .42, grav: -20, shape: 1 },
     build(k) {
       k.add(Kit.sky(`c=mix(vec3(.72,.91,.98),vec3(.2,.56,.93),smoothstep(-.3,.5,p.y));vec2 s=p-vec2(.16,.36);float d=max(abs(s.x),abs(s.y));c=mix(c,vec3(1.,.97,.75),step(d,.05));c+=vec3(1.,.9,.6)*.25*step(d,.075);`));
@@ -177,7 +178,8 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
         lava: px((x, y) => { const v = Math.sin(x * .8 + Math.sin(y * .7) * 2) + Math.sin(y * .9 + x * .3); return v > .9 ? '#ffe45a' : v > .1 ? '#ff9420' : v > -.8 ? '#e8420f' : '#8f1c08'; }),
         lap: ore('#4f8dff', '#223f96'), log: px((x, y) => [2, 6, 11, 14].includes(x) ? n('#5f3a1a')() : n('#94602f', .85, 1.1)()), ring: px((x, y) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)) | 0; return d > 6 ? '#5f3a1a' : d % 2 ? '#d9a868' : '#b98646'; }),
       };
-      const mats = [lit(T.ice, .25), lit(T.gold, .2), lit(T.ame, .25), [lam(T.gS), lam(T.gS), lam(T.gT), lam(T.gS), lam(T.gS), lam(T.gS)], lit(T.lava, .75), lit(T.lap, .25), [lam(T.log), lam(T.log), lam(T.ring), lam(T.ring), lam(T.log), lam(T.log)]];
+      const mats = [lit(T.ice, .25), lit(T.gold, .2), lit(T.ame, .25), [lam(T.gS), lam(T.gS), lam(T.gT), lam(T.gS), lam(T.gS), lam(T.gS)], lit(T.lava, .75), lit(T.lap, .25), [lam(T.log), lam(T.log), lam(T.ring), lam(T.ring), lam(T.log), lam(T.log)],
+        lam(px((x, y) => { const r = y >> 2, o = (x + (r % 2) * 4) % 8; return y % 4 === 3 || o === 7 ? '#565656' : n('#8f8f8f', .85, 1.1)(); }))];
       const geo = new THREE.BoxGeometry(1, 1, 1);
       k.add(Kit.panel('#0d2f50', .72, '#8fd0ff', .2));
       const posts = []; for (let y = -10; y < 11; y++) for (const x of [-5.5, 5.5]) posts.push({ p: [x, y - .5, 0] });
@@ -200,7 +202,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
   {
     id: 'orbita', name: 'Órbita', desc: 'Planetas en fila hacia un agujero negro',
     font: '"Michroma"', ui: { ink: '#eaf6ff', bg: '#03070f', btn: 'rgba(10,26,40,.75)', btnInk: '#a8e6ff', go: '#e8f4ff', goInk: '#06121e', r: '40px' },
-    colors: ['#a6e8ff', '#ffc94d', '#e8b98a', '#45c98a', '#e2563a', '#3f7dff', '#c58cff'],
+    colors: ['#a6e8ff', '#ffc94d', '#e8b98a', '#45c98a', '#e2563a', '#3f7dff', '#c58cff', '#9c948c'],
     cam: { fov: 40, dir: [-.05, .04, 1], sway: 1.6 }, bloom: .8, glowFrom: .72, die: 'hole', spin: .7, sound: { wave: 'sine', base: 175, vol: 1.5 }, part: { add: 1, size: .3, grav: 0 },
     build(k) {
       k.add(Kit.sky(`vec2 q=p*2.;float a=.5;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;float n=fbm(q*1.6+fbm(q*2.+t*.02)*1.5),m=fbm(q*3.+9.-t*.01);float band=exp(-pow(q.y*1.5+n*.8-.35,2.)*2.2);
@@ -216,7 +218,7 @@ for(int i=0;i<3;i++){float s=70.+float(i)*60.;vec2 g=floor(p*s),f=fract(p*s)-.5;
       const moon = mesh(new THREE.SphereGeometry(1.5, 32, 24), std('#c9b8a8', { roughness: 1 }), 7.5, 9, -6); k.add(moon);
       const tex = (f) => Kit.canvas(128, 64, (g, w, h) => f(g, w, h)), bands = (...c) => tex((g, w, h) => { for (let y = 0; y < h; y++) { g.fillStyle = c[(Math.sin(y * .31) * 2 + y * .21 + 9 | 0) % c.length]; g.fillRect(0, y, w, 1); } });
       const spots = (bg, cs, n, r) => tex((g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const x = rnd(w), y = rnd(h), s = rnd(r * .3, r); g.fillStyle = cs[i % cs.length]; for (const o of [-w, 0, w]) { g.beginPath(); g.ellipse(x + o, y, s * 1.5, s, 0, 0, 7); g.fill(); } } });
-      const maps = [bands('#c8f4ff', '#8fdcf5', '#e8fcff', '#a6e8ff'), spots('#ffb22e', ['#ffdf70', '#ff8a14', '#ffd050'], 70, 9), bands('#e8b98a', '#c98a58', '#f5dcb8', '#d8a070'), spots('#1c8fc4', ['#3fc46a', '#2f9e55', '#e8fff4'], 26, 11), spots('#e2563a', ['#b8361f', '#f08a5a', '#8f2a1c'], 40, 7), bands('#2f62e8', '#3f86ff', '#234cc4', '#7fb4ff'), spots('#b478f5', ['#8f4fd8', '#dcb4ff', '#7a3cc0'], 34, 7)];
+      const maps = [bands('#c8f4ff', '#8fdcf5', '#e8fcff', '#a6e8ff'), spots('#ffb22e', ['#ffdf70', '#ff8a14', '#ffd050'], 70, 9), bands('#e8b98a', '#c98a58', '#f5dcb8', '#d8a070'), spots('#1c8fc4', ['#3fc46a', '#2f9e55', '#e8fff4'], 26, 11), spots('#e2563a', ['#b8361f', '#f08a5a', '#8f2a1c'], 40, 7), bands('#2f62e8', '#3f86ff', '#234cc4', '#7fb4ff'), spots('#b478f5', ['#8f4fd8', '#dcb4ff', '#7a3cc0'], 34, 7), spots('#9c948c', ['#6f6862', '#7d756e', '#b5aea6'], 40, 6)];
       const geo = new THREE.SphereGeometry(.47, 28, 20), ring = new THREE.RingGeometry(.54, .74, 40).rotateX(-1.15).rotateZ(.35);
       return {
         blocks: same(this.colors, (c, i) => {
@@ -232,7 +234,7 @@ for(int i=0;i<3;i++){float s=70.+float(i)*60.;vec2 g=floor(p*s),f=fract(p*s)-.5;
   {
     id: 'tinta', name: 'Tinta', desc: 'Pincel y montañas sobre papel de arroz',
     font: '"Yuji Boku"', ui: { ink: '#1d1a18', bg: '#efe5d0', btn: 'rgba(255,251,240,.75)', btnInk: '#1d1a18', go: '#c22d1c', goInk: '#fff', r: '50% 46% 52% 48%' },
-    colors: ['#1d1a18', '#c22d1c', '#6d675f', '#2f5d6e', '#8f2417', '#3b3633', '#b08a4a'],
+    colors: ['#1d1a18', '#c22d1c', '#6d675f', '#2f5d6e', '#8f2417', '#3b3633', '#b08a4a', '#a39d92'],
     cam: { fov: 36, dir: [0, 0, 1], sway: 1.4 }, die: 'ink', sound: { wave: 'sine', base: 220, vol: 1.6 }, part: { size: .75, grav: -1, shape: 3 },
     build(k) {
       k.add(Kit.sky(`c=vec3(.945,.905,.825)-.05*fbm(p*vec2(90.,14.))-.03*fbm(p*8.);float d=length(p-vec2(.1,.3));c=mix(c,vec3(.8,.19,.12),smoothstep(.092,.088,d+.004*noise(p*60.))*(.8+.2*fbm(p*20.)));
@@ -250,8 +252,9 @@ float mist=fbm(vec2(p.x*3.-t*.03,p.y*7.));c=mix(c,vec3(.95,.92,.85),smoothstep(.
         g => { g.fillStyle = '#fbeedd'; g.beginPath(); g.arc(64, 64, 19, 0, 7); g.fill(); },
         g => { g.strokeStyle = '#f3ecdc'; g.lineWidth = 6; g.lineCap = 'round'; for (const x of [40, 64, 88]) { g.beginPath(); g.moveTo(x + 8, 34); g.lineTo(x - 8, 94); g.stroke(); } },
         g => { g.fillStyle = '#1d1a18'; for (const [x, y] of [[42, 42], [86, 42], [64, 64], [42, 86], [86, 86]]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } },
+        g => { g.strokeStyle = '#3b3633'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(38, 38); g.lineTo(90, 90); g.moveTo(90, 38); g.lineTo(38, 90); g.stroke(); },
       ];
-      const alpha = [.6, .6, .26, .5, .6, .42, .42], tx = this.colors.map((c, i) => Kit.canvas(S, S, g => { brush(S, S, c, 24, alpha[i], i === 0 ? 34 : 14)(g); mark[i](g); }));
+      const alpha = [.6, .6, .26, .5, .6, .42, .42, .4], tx = this.colors.map((c, i) => Kit.canvas(S, S, g => { brush(S, S, c, 24, alpha[i], i === 0 ? 34 : 14)(g); mark[i](g); }));
       const bar = (w, h, x, y, r) => { const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: Kit.canvas(1024, 40, brush(1024, 40, '#1d1a18', 10, .8, 60)), transparent: true, depthWrite: false }), x, y, .1); m.rotation.z = r; k.add(m); };
       bar(21.4, .5, -5.25, -.1, Math.PI / 2); bar(21.4, .5, 5.25, -.1, -Math.PI / 2); bar(11.6, .55, 0, -10.25, 0);
       // Bambú en primer plano
@@ -272,7 +275,7 @@ float mist=fbm(vec2(p.x*3.-t*.03,p.y*7.));c=mix(c,vec3(.95,.92,.85),smoothstep(.
   {
     id: 'magma', name: 'Magma', desc: 'Obsidiana que se agrieta sobre un lago de lava',
     font: '"Bungee"', ui: { ink: '#ffe9d2', bg: '#140504', btn: 'rgba(38,12,8,.82)', btnInk: '#ffae5c', go: '#ff5a14', goInk: '#1c0500', r: '10px' },
-    colors: ['#38c8ff', '#ffd21f', '#e04cff', '#4dff7a', '#ff2a12', '#5a6bff', '#ff8412'],
+    colors: ['#38c8ff', '#ffd21f', '#e04cff', '#4dff7a', '#ff2a12', '#5a6bff', '#ff8412', '#8f7f78'],
     cam: { fov: 44, dir: [.08, .16, 1], sway: 1 }, bloom: .95, glowFrom: .62, die: 'melt', sound: { wave: 'sawtooth', base: 98, vol: .7 }, part: { add: 1, size: .34, grav: 5 },
     build(k) {
       k.add(Kit.sky(`float n=fbm(p*5.);c=mix(vec3(.34,.07,.02),vec3(.05,.015,.02),smoothstep(-.35,.35,p.y+n*.2));c+=vec3(.7,.17,.02)*exp(-abs(p.y+.3)*7.)*(.5+.5*fbm(vec2(p.x*4.,p.y*3.-t*.25)));
@@ -294,7 +297,7 @@ float g=smoothstep(.13,.0,n)+smoothstep(.07,.0,n2)*.4;o+=c*exp(-n*7.)*.6*pl;o=mi
   {
     id: 'pixel', name: 'Píxel', desc: 'Consola de bolsillo con cuatro tonos y trama',
     font: '"Press Start 2P"', ui: { ink: '#16240f', bg: '#b9cc62', btn: '#16240f', btnInk: '#cfe07a', go: '#16240f', goInk: '#cfe07a', r: '0px', hud: '#cfe07a' },
-    colors: ['#000000', '#555555', '#000000', '#555555', '#000000', '#555555', '#000000'], lcd: ['#16240f', '#46622a', '#8aa544', '#cfe07a'],
+    colors: ['#000000', '#555555', '#000000', '#555555', '#000000', '#555555', '#000000', '#555555'], lcd: ['#16240f', '#46622a', '#8aa544', '#cfe07a'],
     cam: { fov: 4, dir: [0, 0, 1], sway: 0 }, die: 'blink', sound: { wave: 'square', base: 262, vol: .55 }, part: { size: .4, grav: -16, shape: 1 },
     build(k) {
       k.scene.background = new THREE.Color('#d8d8d8');
@@ -302,7 +305,7 @@ float g=smoothstep(.13,.0,n)+smoothstep(.07,.0,n2)*.4;o+=c*exp(-n*7.)*.6*pl;o=mi
       const p = Kit.panel('#ffffff', 1, '#ffffff', 0); k.add(p);
       const G = ['#000', '#555', '#aaa', '#fff'], art = rows => Kit.canvas(10, 10, g => rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') { g.fillStyle = G[c]; g.fillRect(x, y, 1, 1); } })), true);
       const box = f => ['0000000000', ...Array.from({ length: 8 }, (_, y) => '0' + Array.from({ length: 8 }, (_, x) => f(x, y)).join('') + '0'), '0000000000'], d = (x, y) => Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5));
-      const maps = [box((x, y) => (x + y) % 4 < 2 ? 1 : 2), box((x, y) => d(x, y) > 3 ? 3 : d(x, y) < 1 ? 0 : 2), box((x, y) => d(x, y) > 3 ? 1 : d(x, y) > 2 ? 3 : d(x, y) > 1 ? 1 : 3), box((x, y) => x === 0 || y === 0 ? 3 : x === 7 || y === 7 ? 0 : 1), box((x, y) => d(x, y) < 2 ? 3 : 0), box((x, y) => x === 0 || y === 0 ? 3 : 2), box((x, y) => (x + y) % 2 ? 1 : 3)].map(art);
+      const maps = [box((x, y) => (x + y) % 4 < 2 ? 1 : 2), box((x, y) => d(x, y) > 3 ? 3 : d(x, y) < 1 ? 0 : 2), box((x, y) => d(x, y) > 3 ? 1 : d(x, y) > 2 ? 3 : d(x, y) > 1 ? 1 : 3), box((x, y) => x === 0 || y === 0 ? 3 : x === 7 || y === 7 ? 0 : 1), box((x, y) => d(x, y) < 2 ? 3 : 0), box((x, y) => x === 0 || y === 0 ? 3 : 2), box((x, y) => (x + y) % 2 ? 1 : 3), box((x, y) => x === y || x === 7 - y ? 0 : 1)].map(art);
       const wall = art(['1111111110', '1222222210', '1222222210', '1111111110', '0000000000', '1111011111', '2221012222', '2221012222', '1111011111', '0000000000']), posts = [];
       for (let y = -10; y < 11; y++) for (const x of [-5.5, 5.5]) posts.push({ p: [x, y - .5, 0] }); for (let x = 0; x < 10; x++) posts.push({ p: [x - 4.5, -10.5, 0] });
       const geo = new THREE.PlaneGeometry(1, 1); k.add(Kit.many(geo, new THREE.MeshBasicMaterial({ map: wall }), posts));

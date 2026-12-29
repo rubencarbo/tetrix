@@ -10,13 +10,16 @@
     if (!view.th) return; // el bot rellena el tablero antes de montar el mundo
     if (e === 'lock') view.onLock(d);
     if (e === 'clear') view.onClear(d);
+    if (e === 'junk') { view.shake = Math.min(.3, .06 * d); view.reflow(g); }
     if (g !== game || state !== 'play') return;
     Sound.play(e, d);
     if (e === 'lock') buzz(8);
     if (e === 'clear') { buzz(30); toast(['', '', 'Doble', 'Triple', '¡Tetrix!'][d.rows.length], d); }
-    if (e === 'over') finish();
+    if (e === 'attack') say(`Ataque: ${d}`, $('toast').firstChild?.textContent);
+    if (e === 'junk') buzz(60);
+    if (e === 'over') duel ? Net.lose() : finish();
   };
-  const make = () => { const g = new Game(); g.on = (e, d) => hear(g)(e, d); return g; };
+  const make = seed => { const g = new Game(undefined, seed); g.on = (e, d) => hear(g)(e, d); return g; };
   const demo = make(); bot = new Bot(demo);
   const buzz = n => { try { navigator.vibrate?.(n); } catch {} };
 
@@ -27,6 +30,12 @@
     t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   }
 
+  function say(big, small) {
+    const t = $('toast'); t.textContent = ''; const b = document.createElement('b'); b.textContent = big; t.append(b);
+    if (small) { const i = document.createElement('span'); i.textContent = small; t.append(i); }
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  }
+
   // --- Mundo activo ---
   function pick(i, quiet) {
     th = THEMES[(i + THEMES.length) % THEMES.length]; const u = th.ui;
@@ -34,13 +43,14 @@
     root.style.setProperty('--pop', u.pop || u.ink); root.style.setProperty('--pop-bg', u.popBg || u.bg);
     root.style.setProperty('--btn-ink', u.btnInk); root.style.setProperty('--go-ink', u.goInk); root.style.setProperty('--hud', u.hud || u.btn);
     root.style.setProperty('--font', th.font + ',system-ui,sans-serif'); document.body.dataset.theme = th.id;
-    $('name').textContent = th.name; $('desc').textContent = th.desc; Sound.v = th.sound;
+    title(); Net.theme(th.id); $('desc').textContent = th.desc; Sound.v = th.sound;
     [...$('strip').children].forEach((b, j) => { const on = THEMES[j] === th; b.setAttribute('aria-pressed', on); if (on) $('strip').scrollTo({ left: b.offsetLeft - ($('strip').clientWidth - b.clientWidth) / 2, behavior: quiet ? 'auto' : 'smooth' }); });
     const c = $('stage'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
     [demo, game].forEach(g => g && [...g.board.flat(), ...g.cur.cells].forEach(x => { if (x) x.px = undefined; }));
     view.setTheme(th); layout();
     if (!quiet) { try { history.replaceState(null, '', '#' + th.id); } catch {} }
   }
+  function title() { $('name').textContent = state === 'over' && duel ? (duel.won ? '¡Ganas!' : 'Pierdes') : th.name; }
   function layout() {
     const W = innerWidth, H = innerHeight, top = (state === 'play' ? $('hud') : $('brand')).getBoundingClientRect().bottom + 8, bot = (state === 'play' ? $('pad') : $('panel')).getBoundingClientRect().top - 8;
     view.resize({ l: 8, r: W - 8, t: top, b: Math.max(top + 120, bot) });
@@ -52,21 +62,101 @@
     const b = Math.max(best[th.id] || 0, 0);
     $('note').textContent = o ? `${nf.format(game.score)} puntos · Récord ${nf.format(b)}` : p ? 'En pausa: cambia de mundo sin perder la partida' : '';
     $('note').hidden = !(p || o); $('desc').hidden = p || o;
+    $('lobby').hidden = s !== 'lobby'; $('info').hidden = s === 'lobby'; $('two').hidden = s !== 'menu' || !online; $('go').hidden = false;
+    document.body.toggleAttribute('data-duel', !!duel); title(); if (o && duel) rematch();
     layout(); stats(true);
   }
-  function start() { Sound.wake(); if (state === 'pause') return show('play'); game = make(); view.dying = []; show('play'); }
+  function start() { Sound.wake(); if (duel) { duel.asked = true; Net.again(duel.n); return rematch(); } if (state === 'pause') return show('play'); game = make(); view.dying = []; show('play'); }
   function finish() { if (game.score > (best[th.id] || 0)) { best[th.id] = game.score; store.set('best', best); } buzz(120); show('over'); }
-  const pause = () => state === 'play' && show('pause');
+  const pause = () => state === 'play' && !duel && show('pause'); // un duelo no se puede pausar
 
   let shown = '';
   function stats(force) {
     if (!game) return; const k = `${game.score}|${game.lines}|${game.level}`; if (k === shown && !force) return; shown = k;
-    $('score').textContent = nf.format(game.score); $('meta').textContent = `Nivel ${game.level} · ${game.lines} ${game.lines === 1 ? 'línea' : 'líneas'}`;
+    $('score').textContent = nf.format(game.score); $('meta').textContent = duel ? `${game.lines} ${game.lines === 1 ? 'línea' : 'líneas'}` : `Nivel ${game.level} · ${game.lines} ${game.lines === 1 ? 'línea' : 'líneas'}`;
   }
+
+  // --- Duelo online ---
+  let duel = null, online = false, wins = [0, 0], gone = 0, sure = 0;
+  const wrong = m => { $('msg').textContent = m; $('msg').classList.add('bad'); layout(); };
+  function lobby(step, msg) { // step: 'ask' pide código, 'wait' espera rival, 'busy' conectando
+    if (state !== 'lobby') show('lobby');
+    $('ask').hidden = step !== 'ask'; $('wait').hidden = step !== 'wait'; $('msg').classList.remove('bad'); $('msg').textContent = msg || ''; layout();
+  }
+  const link = () => `${location.origin}${location.pathname}?sala=${Net.code}#${th.id}`;
+  const url = code => { try { history.replaceState(null, '', location.pathname + (code ? '?sala=' + code : '') + '#' + th.id); } catch {} };
+  async function enter(f) {
+    Sound.wake(); lobby('busy', 'Conectando…'); wins = [0, 0]; const id = enter.id = {};
+    Net.on = onRoom;
+    try { await f(); if (enter.id !== id) return Net.leave(); url(Net.code); $('room').textContent = Net.code; onRoom(Net.room); }
+    catch (e) { if (enter.id === id) { lobby('ask'); wrong(e.message); } }
+  }
+  function quit(msg) {
+    enter.id = null; clearTimeout(gone); gone = 0; Net.leave(); duel = game = null; view.dying = []; url(); $('count').textContent = '';
+    if (msg) { lobby('ask'); wrong(msg); } else show('menu');
+  }
+  // Llega cada cambio de la sala
+  function onRoom(r) {
+    if (!Net.code) return;
+    if (!r) return Net.room === null && enter.seen ? (enter.seen = false, quit('Tu rival ha cerrado la sala.')) : undefined;
+    enter.seen = true;
+    const foe = r.p?.[Net.foe], me = r.p?.[Net.uid], R = r.round;
+    if (Net.host && foe?.online && me?.online && (!R || (R.loser && me.again === R.n && foe.again === R.n))) return Net.begin(R ? R.n + 1 : 1);
+    if (R && !R.loser && duel?.n !== R.n) { if (Net.now() < R.at + 1500) begin(R); else return Net.lose(); } // al recargar a mitad se pierde la ronda
+    if (!duel) return lobby('wait', foe?.online ? 'Rival conectado. Empezamos…' : Net.host ? 'Esperando a tu rival…' : 'Esperando al otro jugador…');
+    duel.foe = foe; const L = foe?.live;
+    if (state === 'play' && L?.n === duel.n) {
+      const d = (L.out || 0) - duel.got; if (d > 0) { duel.got += d; game.pending += d; Sound.play('hold'); buzz(40); }
+    }
+    rival(foe);
+    if (R?.n === duel.n && R.loser && state === 'play') { duel.won = R.loser !== Net.uid; duel.asked = false; wins[duel.won ? 0 : 1]++; game.over = true; buzz(120); $('count').textContent = ''; Sound.play(duel.won ? 'clear' : 'over', { rows: [1, 2, 3, 4], combo: 0 }); show('over'); }
+    // Si el rival pierde la conexión, tiene 15 segundos para volver
+    if (state === 'play' && !foe?.online) gone ||= setTimeout(() => { gone = 0; if (duel && state === 'play' && !duel.foe?.online) Net.lose(Net.foe); }, 15000);
+    else { clearTimeout(gone); gone = 0; }
+    if (state === 'over') rematch();
+  }
+  function begin(R) {
+    duel = { n: R.n, at: R.at, t: R.at, got: 0, foe: null, won: false }; game = make(R.seed); view.dying = []; $('toast').classList.remove('show'); show('play'); send();
+  }
+  function rematch() {
+    const f = duel.foe, n = $('note'); $('go').textContent = 'Revancha'; $('go').hidden = !f?.online || !!duel.asked;
+    n.textContent = `Tú ${wins[0]} – ${wins[1]} Rival. ` + (!f?.online ? 'Tu rival se ha desconectado.' : duel.asked ? 'Esperando a que acepte la revancha…' : f.again === duel.n ? 'Tu rival quiere la revancha.' : ''); layout();
+  }
+  // El duelo avanza con el reloj común, también con la pestaña en segundo plano
+  function duelStep() {
+    const now = Net.now(), left = duel.at - now; const c = left > 0 ? String(Math.min(3, Math.ceil(left / 1000))) : left > -700 ? '¡Ya!' : '';
+    if ($('count').textContent !== c) { $('count').textContent = c; if (c) Sound.play('rotate'); }
+    game.rush = 1 + Math.floor(Math.max(0, now - duel.at) / 30000); // sube la velocidad cada 30 s
+    for (let ms = Math.min(120000, now - duel.t); ms > 0 && !game.over; ms -= 50) game.tick(Math.min(50, ms) / 1000);
+    duel.t = Math.max(duel.t, now); send();
+  }
+  function send() {
+    const t = performance.now(); if (duel.sentAt && t - duel.sentAt < 120) return; duel.sentAt = t; const c = game.cur;
+    Net.live({ n: duel.n, b: game.board.slice(0, VISIBLE).map(r => r.map(x => x ? x.type : '.').join('')).join(''), c: [c.type, c.r, c.x, c.y].join(), s: game.score, l: game.lines, out: game.sent });
+  }
+  // Tablero del rival en miniatura, con los colores de su mundo
+  function rival(foe) {
+    const T = THEMES.find(t => t.id === foe?.theme) || THEMES[0], L = foe?.live, cv = $('foe'), g = cv.getContext('2d'), u = 12;
+    g.fillStyle = T.ui.bg; g.fillRect(0, 0, 120, 240); $('rival').classList.toggle('off', !foe?.online);
+    const put = (x, y, t) => { if (y >= VISIBLE) return; g.fillStyle = T.colors[t]; g.beginPath(); g.roundRect(x * u + .7, (VISIBLE - 1 - y) * u + .7, u - 1.4, u - 1.4, 3); g.fill(); };
+    if (L?.n !== duel.n || !L.b) return;
+    [...L.b].forEach((c, i) => c !== '.' && put(i % COLS, i / COLS | 0, +c));
+    const [type, r, x, y] = (L.c || '').split(',').map(Number); ROT[type]?.[r]?.forEach(([a, b]) => put(x + a, y + b, type));
+  }
+  $('two').onclick = () => lobby('ask');
+  $('make').onclick = () => enter(() => Net.create(th.id));
+  $('ask').onsubmit = e => { e.preventDefault(); const c = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 5) return wrong('El código tiene 5 letras o números.'); $('code').blur(); enter(() => Net.join(c, th.id)); };
+  $('back').onclick = () => quit();
+  $('share').onclick = async () => {
+    const text = '¡Te reto a un duelo de Tetrix!';
+    if (navigator.share) { try { await navigator.share({ title: 'Tetrix', text, url: link() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(link()); $('msg').textContent = 'Enlace copiado. Envíaselo a tu rival.'; } catch { $('msg').textContent = link(); }
+  };
+  setInterval(() => { if (document.hidden && duel && state === 'play') duelStep(); }, 1000);
 
   // --- Acciones ---
   const act = { left: () => game.move(-1), right: () => game.move(1), rotate: () => game.rotate(1), back: () => game.rotate(-1), down: () => game.down(true), drop: () => game.drop(), hold: () => game.swap() };
-  const doit = a => { if (state === 'play' && !game.over) act[a](); };
+  const doit = a => { if (state === 'play' && !game.over && (!duel || Net.now() >= duel.at)) act[a](); };
   const timers = {};
   const press = (a, id = a) => { release(id); doit(a); if (['left', 'right', 'down'].includes(a)) timers[id] = setTimeout(() => { timers[id] = setInterval(() => doit(a), 42); }, a === 'down' ? 60 : 165); };
   const release = id => { clearTimeout(timers[id]); clearInterval(timers[id]); };
@@ -75,9 +165,11 @@
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { b.classList.remove('on'); release(b.dataset.a); });
     b.addEventListener('click', e => { if (e.detail === 0) doit(b.dataset.a); }); // teclado o lector de pantalla
   });
-  $('hold').onclick = () => doit('hold'); $('pause').onclick = pause; $('go').onclick = start;
+  $('hold').onclick = () => doit('hold'); $('pause').onclick = () => { // en un duelo, dos toques para rendirse
+    if (!duel) return pause(); if (performance.now() - sure < 2500) return Net.lose(); sure = performance.now(); say('¿Rendirte?', 'Toca la X otra vez');
+  }; $('go').onclick = start;
   $('again').onclick = () => { game = make(); show('play'); };
-  $('home').onclick = () => { game = null; view.dying = []; show('menu'); };
+  $('home').onclick = () => { if (duel) return quit(); game = null; view.dying = []; show('menu'); };
   const snd = () => { $('snd').setAttribute('aria-pressed', Sound.on); $('snd').setAttribute('aria-label', Sound.on ? 'Silenciar' : 'Activar sonido'); };
   $('snd').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on); if (Sound.on) Sound.wake(); snd(); }; snd();
 
@@ -103,8 +195,8 @@
 
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'rotate', KeyX: 'rotate', KeyZ: 'back', Space: 'drop', KeyC: 'hold', ShiftLeft: 'hold' };
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (state === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') return pause(); const a = keys[e.code]; if (a) { e.preventDefault(); if (!e.repeat) press(a, e.code); } return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'INPUT') return;
+    if (state === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') return $('pause').click(); const a = keys[e.code]; if (a) { e.preventDefault(); if (!e.repeat) press(a, e.code); } return; }
     if (e.code === 'ArrowLeft') { e.preventDefault(); pick(THEMES.indexOf(th) - 1); } if (e.code === 'ArrowRight') { e.preventDefault(); pick(THEMES.indexOf(th) + 1); }
     if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') show('play');
   });
@@ -116,8 +208,8 @@
   const hud = { hold: $('hold'), next: $('next') };
   function loop(now) {
     requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = Math.min(.05, Math.max(0, raw)); last = now;
-    if (state === 'play') { game.tick(dt); stats(); } else if (state === 'menu') bot.tick(dt);
-    view.frame(state === 'menu' || !game ? demo : game, dt, state === 'play' ? hud : null); view.adapt(raw);
+    if (state === 'play') { if (duel) duelStep(); else game.tick(dt); stats(); } else if (state === 'menu' || state === 'lobby') bot.tick(dt);
+    view.frame(state === 'menu' || state === 'lobby' || !game ? demo : game, dt, state === 'play' ? hud : null); view.adapt(raw);
   }
   function boot(d = {}) {
     try { if (!window.THREE) throw 0; view = new View($('stage')); } catch { $('load').textContent = window.THREE ? 'Este navegador no tiene WebGL activado, y el juego lo necesita.' : 'No se pudo cargar Three.js. Revisa la conexión y recarga.'; return; }
@@ -127,8 +219,10 @@
     if (d.game) { game = make(); game.load(d.game); show('pause'); }
     new ResizeObserver(layout).observe(document.body); document.fonts?.ready.then(layout);
     addEventListener('hashchange', () => { const j = THEMES.findIndex(t => t.id === location.hash.slice(1)); if (j >= 0 && THEMES[j] !== th) pick(j); });
-    $('load').remove(); window.tetrix = { view, demo, pick, show, get game() { return game; } }; requestAnimationFrame(t => { last = t; loop(t); });
+    // El duelo solo existe donde Firebase responde (Firebase Hosting); en otro sitio queda el modo de un jugador
+    Net.probe().then(ok => { online = ok; if (state === 'menu') show('menu'); const c = new URLSearchParams(location.search).get('sala'); if (ok && c && state === 'menu') { $('code').value = c.toUpperCase().slice(0, 5); lobby('ask', 'Te han invitado a un duelo. Elige tu mundo y pulsa Entrar.'); } });
+    $('load').remove(); window.tetrix = { view, demo, pick, show, get game() { return game; }, get duel() { return duel; } }; requestAnimationFrame(t => { last = t; loop(t); });
   }
-  const hot = window.claude?.hot; hot?.snapshot(() => ({ theme: th.id, game: game && !game.over ? game.save() : null }));
+  const hot = window.claude?.hot; hot?.snapshot(() => ({ theme: th.id, game: game && !duel && !game.over ? game.save() : null }));
   if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
 }

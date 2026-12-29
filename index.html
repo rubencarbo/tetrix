@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tetrix 3D</title>
-<meta name="claude:search" content="Juego de bloques que caen, al estilo Tetris, en 3D con Three.js y pensado para el móvil. Se elige entre diez mundos visuales (neón, gominola, vitral, papel, ladrillos, biomas, órbita, tinta, magma y píxel), se ve cada demo jugando sola y se juega con gestos, botones o teclado.">
+<meta name="claude:search" content="Juego de bloques que caen, al estilo Tetris, en 3D con Three.js y pensado para el móvil. Se elige entre diez mundos visuales (neón, gominola, vitral, papel, ladrillos, biomas, órbita, tinta, magma y píxel), se ve cada demo jugando sola y se juega con gestos, botones o teclado. Tiene modo de dos jugadores online por sala, disponible en su web.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee&family=Caprasimo&family=Grenze+Gotisch:wght@700&family=Michroma&family=Outfit:wght@400;600;700&family=Press+Start+2P&family=Silkscreen&family=Tilt+Neon&family=Titan+One&family=Yuji+Boku&display=swap">
@@ -22,9 +22,11 @@
   <button id="hold" class="slot" aria-label="Guardar pieza"><small>Guardar</small></button>
   <div id="stats"><strong id="score">0</strong><span id="meta">Nivel 1 · 0 líneas</span></div>
   <div id="next" class="slot"><small>Siguientes</small></div>
-  <button id="pause" class="ico" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></svg></button>
+  <button id="pause" class="ico" aria-label="Pausa"><svg viewBox="0 0 24 24"><path class="p" d="M8 5v14M16 5v14" stroke-width="3.500"/><path class="x" d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div id="rival" role="img" aria-label="Tablero de tu rival"><canvas id="foe" width="120" height="240"></canvas><small>Rival</small></div>
 </section>
 <div id="toast" aria-live="polite"></div>
+<div id="count" aria-live="assertive"></div>
 
 <nav id="pad" aria-label="Controles">
   <button data-a="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></svg></button>
@@ -37,7 +39,16 @@
 <section id="panel">
   <div id="info">
     <div><h2 id="name">Neón</h2><p id="desc"></p><p id="note" hidden></p></div>
-    <div id="acts"><button id="go">Jugar</button><button id="again" class="alt" hidden>Reiniciar</button><button id="home" class="alt" hidden>Salir</button></div>
+    <div id="acts"><button id="go">Jugar</button><button id="two" class="alt" hidden>Dos jugadores</button><button id="again" class="alt" hidden>Reiniciar</button><button id="home" class="alt" hidden>Salir</button></div>
+  </div>
+  <div id="lobby" hidden>
+    <div class="top"><h2>Duelo</h2><button id="back" class="alt">Salir</button></div>
+    <form id="ask">
+      <button type="button" id="make" class="cta">Crear sala</button>
+      <div class="join"><input id="code" aria-label="Código de la sala" placeholder="Código" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="alt">Entrar</button></div>
+    </form>
+    <div id="wait" hidden><output id="room"></output><button id="share" class="cta">Enviar enlace</button></div>
+    <p id="msg" role="status"></p>
   </div>
   <div id="strip" role="group" aria-label="Elige un mundo"></div>
 </section>
@@ -48,6 +59,7 @@
 <script src="js/kit.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/view.js"></script>
+<script src="js/net.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -19,19 +19,25 @@ const ROT = SHAPES.map(({ n, c }) => {
 const KICK = [[[-1, 0], [-1, 1], [0, -2], [-1, -2]], [[1, 0], [1, -1], [0, 2], [1, 2]], [[1, 0], [1, 1], [0, -2], [1, -2]], [[-1, 0], [-1, -1], [0, 2], [-1, 2]]];
 const KICK_I = [[[-2, 0], [1, 0], [-2, -1], [1, 2]], [[-1, 0], [2, 0], [-1, 2], [2, -1]], [[2, 0], [-1, 0], [2, 1], [-1, -2]], [[1, 0], [-2, 0], [1, -2], [-2, 1]]];
 
+// Azar con semilla: en un duelo los dos jugadores reciben la misma secuencia de piezas
+const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const JUNK = 7; // tipo de los bloques de basura
+const ATTACK = [0, 0, 1, 2, 4]; // líneas que se envían al rival según las completadas
+
 class Game {
-  constructor(on = () => {}) { this.on = on; this.reset(); }
+  constructor(on = () => {}, seed) { this.on = on; this.rand = seed === undefined ? Math.random : seeded(seed); this.reset(); }
   reset() {
     this.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     this.bag = []; this.queue = []; this.hold = null; this.held = false;
     this.score = 0; this.lines = 0; this.level = 1; this.combo = -1; this.over = false;
+    this.pending = 0; this.sent = 0; this.rush = 0; // duelo: basura en camino, total enviado y nivel mínimo por tiempo
     while (this.queue.length < 4) this.queue.push(this.draw());
     this.spawn();
   }
   draw() {
     if (!this.bag.length) {
       this.bag = [0, 1, 2, 3, 4, 5, 6];
-      for (let i = 6; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; }
+      for (let i = 6; i > 0; i--) { const j = this.rand() * (i + 1) | 0; [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; }
     }
     return this.bag.pop();
   }
@@ -96,12 +102,23 @@ class Game {
       this.score += pts; this.lines += rows.length;
       const lv = 1 + (this.lines / 10 | 0), up = lv > this.level; this.level = lv;
       this.on('clear', { rows, cells, pts, combo: this.combo, up });
-    } else this.combo = -1;
+      const atk = ATTACK[rows.length], cancel = Math.min(atk, this.pending); this.pending -= cancel;
+      if (atk > cancel) { this.sent += atk - cancel; this.on('attack', atk - cancel); }
+    } else {
+      this.combo = -1;
+      if (this.pending) { const n = Math.min(this.pending, 8); this.pending -= n; if (!this.junk(n)) { this.over = true; this.on('over'); return; } }
+    }
     this.held = false; this.spawn();
+  }
+  // Sube n filas de basura con un hueco; falso si la pila se sale por arriba
+  junk(n) {
+    const hole = Math.random() * COLS | 0, out = this.board.slice(ROWS - n).some(r => r.some(Boolean));
+    this.board = [...Array.from({ length: n }, () => Array.from({ length: COLS }, (_, x) => x === hole ? null : { type: JUNK })), ...this.board.slice(0, ROWS - n)];
+    this.on('junk', n); return !out;
   }
   tick(dt) {
     if (this.over) return;
-    const l = Math.min(this.level, 18) - 1, step = Math.pow(0.8 - l * 0.007, l);
+    const l = Math.min(Math.max(this.level, this.rush), 18) - 1, step = Math.pow(0.8 - l * 0.007, l);
     if (this.fits({ ...this.cur, y: this.cur.y - 1 })) {
       this.fall += dt;
       while (this.fall >= step) { const f = this.fall - step; if (!this.down()) break; this.fall = f; }
