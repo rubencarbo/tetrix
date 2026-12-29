@@ -9,7 +9,9 @@ const FB = process.env.FIREBASE_DIR, THREE_JS = process.env.THREE_JS, OUT = proc
     await p.route('**/three.min.js', r => r.fulfill({ path: THREE_JS, contentType: 'text/javascript' }));
     await p.route('**/__/firebase/init.json', r => r.fulfill({ json: { projectId: 'demo-tetrix', apiKey: 'demo' } }));
     await p.route('**/__/firebase/10.14.1/*', r => r.fulfill({ path: path.join(FB, path.basename(r.request().url())), contentType: 'text/javascript' }));
-    await p.goto(url); await p.waitForFunction(() => window.tetrix && !document.getElementById('two').hidden || document.body.dataset.state === 'lobby', null, { timeout: 15000 }); return p;
+    await p.goto(url); await p.waitForFunction(() => window.tetrix && !document.getElementById('two').hidden || document.body.dataset.state === 'lobby', null, { timeout: 15000 });
+    if (!OUT) await p.evaluate(() => { tetrix.view.post.render = () => {}; }); // sin capturas no hace falta dibujar
+    return p;
   };
   const st = (p, s) => p.waitForFunction(s => document.body.dataset.state === s, s, { timeout: 20000 });
   const shot = (p, n) => OUT && p.screenshot({ path: `${OUT}/${n}.png` });
