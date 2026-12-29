@@ -4,13 +4,16 @@
   "private": true,
   "description": "Juego de bloques 3D para móvil con 10 mundos y duelo online",
   "scripts": {
-    "login": "firebase login",
+    "deploy": "node deploy.js",
     "dev": "node dev.js",
     "dev:movil": "node dev.js --movil",
-    "emuladores": "firebase emulators:start",
-    "deploy": "firebase deploy --only hosting,database",
-    "deploy:web": "firebase deploy --only hosting",
-    "deploy:reglas": "firebase deploy --only database"
+    "comprobar": "node comprobar.js",
+    "login": "firebase login",
+    "deploy:web": "node deploy.js hosting",
+    "deploy:reglas": "node deploy.js database",
+    "emuladores": "firebase emulators:start"
   },
-  "devDependencies": { "firebase-tools": "13.35.1" }
+  "devDependencies": {
+    "firebase-tools": "13.35.1"
+  }
 }

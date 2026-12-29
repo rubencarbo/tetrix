@@ -13,29 +13,25 @@ Juego de bloques para móvil hecho con Three.js, con 10 mundos visuales. Sin com
 
 Three.js se carga desde jsDelivr (0.160.0).
 
-## Trabajar en local
+## Publicar
 
-Necesitas [Node.js](https://nodejs.org) 20 o superior. En la terminal de VS Code, dentro de la carpeta:
+Necesitas [Node.js](https://nodejs.org) 20 o superior. En la terminal, dentro de esta carpeta:
 
 ```bash
-npm install
-npm run dev
+npm run deploy
 ```
 
-Abre <http://localhost:5173>. La terminal se queda ocupada mientras el servidor funciona; se para con `Ctrl + C`. No hay compilación: guarda un archivo y recarga.
+Instala lo que falte, pide tu cuenta de Google la primera vez, publica en `t-trix` y comprueba que la web y el duelo funcionan. Si falta algo en Firebase, dice qué es y dónde activarlo.
 
-Para publicar, inicia sesión una vez con `npm run login`.
+## Otros comandos
 
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Juego en local, con la base de datos real de `t-trix` |
-| `npm run dev:movil` | Igual, pero accesible desde un móvil en la misma wifi (`http://IP-del-ordenador:5173`) |
-| `npm run emuladores` | Todo en local, sin tocar la base real, en el puerto 5050 (requiere Java) |
-| `npm run deploy` | Publica la web (solo la carpeta `public`) y las reglas de la base de datos |
-| `npm run deploy:web` | Publica solo la web |
-| `npm run deploy:reglas` | Publica solo las reglas |
-
-El duelo necesita que las reglas estén publicadas y el acceso anónimo activado en Firebase Authentication.
+| `npm run dev` | Juego en local, en <http://localhost:5173>. La terminal queda ocupada; se para con `Ctrl + C` |
+| `npm run dev:movil` | Igual, accesible desde un móvil en la misma wifi |
+| `npm run comprobar` | Revisa la web ya publicada |
+| `npm run deploy:web` / `deploy:reglas` | Publica solo la web o solo las reglas |
+| `npm run emuladores` | Todo en local sin tocar la base real, en el puerto 5050 (requiere `npm install` y Java) |
 
 ## Pruebas del duelo
 
