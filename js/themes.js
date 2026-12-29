@@ -10,7 +10,7 @@ const THEMES = [
     id: 'neon', name: 'Neón', desc: 'Autopista retro bajo un sol eléctrico',
     font: '"Tilt Neon"', ui: { ink: '#eafcff', bg: '#07041c', btn: 'rgba(12,10,48,.72)', btnInk: '#7df3ff', go: '#ff2f8e', goInk: '#fff', r: '18px' },
     colors: ['#19e8ff', '#ffe14a', '#c45bff', '#3dff9a', '#ff3b5c', '#4a7dff', '#ff9430', '#9aa3b8'],
-    cam: { fov: 42, dir: [0, -.1, 1], sway: .5 }, bloom: .8, glowFrom: .82, die: 'explode', sound: { wave: 'sawtooth', base: 196, vol: .55 }, part: { add: 1, size: .34, grav: -4 },
+    cam: { fov: 42, dir: [0, -.1, 1], sway: .5 }, bloom: .8, glowFrom: .82, die: 'explode', part: { add: 1, size: .34, grav: -4 },
     build(k) {
       k.add(Kit.sky(`float h=-.2;vec2 s=p-vec2(0.,.13);
 if(p.y>h){float y=(p.y-h)/.7;c=mix(vec3(.62,.07,.42),vec3(.03,.02,.13),smoothstep(0.,.62,y));
@@ -33,7 +33,7 @@ vec3 o=c*(.1+.34*smoothstep(-.3,.15,e))+mix(c,vec3(1.),.2)*l*1.05+c*i*.5;o*=vN.z
     id: 'gominola', name: 'Gominola', desc: 'Gelatina brillante que se aplasta y rebota',
     font: '"Bagel Fat One"', ui: { ink: '#7a1148', bg: '#ffc4dc', btn: 'rgba(255,255,255,.78)', btnInk: '#e0257f', go: '#e0257f', goInk: '#fff', r: '28px' },
     colors: ['#18c7f0', '#ffc21a', '#a24bf2', '#4fd62c', '#ff2f5b', '#2f6bff', '#ff7a1a', '#8a7284'],
-    cam: { fov: 34, dir: [0, .1, 1], sway: .5 }, squash: 1, die: 'pop', sound: { wave: 'sine', base: 330, vol: 1.3 }, part: { size: .5, grav: -14, shape: 0 },
+    cam: { fov: 34, dir: [0, .1, 1], sway: .5 }, squash: 1, die: 'pop', part: { size: .5, grav: -14, shape: 0 },
     build(k) {
       k.env('#fff4fa', '#ff9cc4', .9);
       k.add(Kit.sky(`c=mix(vec3(1.,.62,.77),vec3(1.,.9,.82),vUv.y);float a=atan(p.y-.12,p.x);float s=smoothstep(-.06,.06,sin(a*12.+t*.12));c=mix(c,vec3(1.,.97,.95),s*.42*smoothstep(0.,.5,length(p)));`));
@@ -69,7 +69,7 @@ vec3 o=c*(.1+.34*smoothstep(-.3,.15,e))+mix(c,vec3(1.),.2)*l*1.05+c*i*.5;o*=vN.z
     id: 'vitral', name: 'Vitral', desc: 'Cristal emplomado y luz de catedral',
     font: '"Grenze Gotisch"', ui: { ink: '#fff0cf', bg: '#120c16', btn: 'rgba(28,18,34,.8)', btnInk: '#ffd98a', go: '#c8203f', goInk: '#fff', r: '6px 6px 24px 24px' },
     colors: ['#1fa9d8', '#ffbf2b', '#8a36d6', '#1fa85a', '#d81e3c', '#2347d0', '#f0701c', '#7d8794'],
-    cam: { fov: 38, dir: [.02, .04, 1], sway: 1.1 }, bloom: .6, glowFrom: .85, die: 'shatter', sound: { wave: 'triangle', base: 262, vol: 1.4 }, part: { add: 1, size: .3, grav: -9, shape: 2 },
+    cam: { fov: 38, dir: [.02, .04, 1], sway: 1.1 }, bloom: .6, glowFrom: .85, die: 'shatter', part: { add: 1, size: .3, grav: -9, shape: 2 },
     build(k) {
       const pal = this.colors.slice(0, 7).map(rgb);
       const wall = mesh(new THREE.PlaneGeometry(70, 60), Kit.shader(`uniform vec3 pal[7];vec3 pick(float h){int i=int(h*6.99);return i==0?pal[0]:i==1?pal[1]:i==2?pal[2]:i==3?pal[3]:i==4?pal[4]:i==5?pal[5]:pal[6];}
@@ -100,7 +100,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
     id: 'papel', name: 'Papel', desc: 'Origami entre capas de cartulina recortada',
     font: '"Caprasimo"', ui: { ink: '#173a44', bg: '#f7e6cf', btn: '#fffaf0', btnInk: '#d9472f', go: '#d9472f', goInk: '#fff', r: '14px', hud: '#fffaf0', pop: '#fff3df', popBg: '#0f3640' },
     colors: ['#3fb7c4', '#f6b73c', '#8a5fb0', '#6fae52', '#e2503f', '#2f6f9f', '#f08a4b', '#8d8a80'],
-    cam: { fov: 30, dir: [0, .02, 1], sway: 1 }, die: 'flutter', sound: { wave: 'triangle', base: 294, vol: 1.3 }, part: { size: .4, grav: -3, shape: 1 },
+    cam: { fov: 30, dir: [0, .02, 1], sway: 1 }, die: 'flutter', part: { size: .4, grav: -3, shape: 1 },
     build(k) {
       const grain = Kit.canvas(256, 256, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '90,60,40' : '255,255,255'},${rnd(.09)})`; g.fillRect(rnd(w), rnd(w), rnd(1, 4), 1); } });
       grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
@@ -136,7 +136,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
     id: 'ladrillos', name: 'Ladrillos', desc: 'Piezas de plástico sobre la mesa de juegos',
     font: '"Titan One"', ui: { ink: '#1b1b1b', bg: '#ffcb1f', btn: '#ffffff', btnInk: '#d3161d', go: '#d3161d', goInk: '#fff', r: '12px', hud: '#ffffff' },
     colors: ['#12a7e0', '#ffd012', '#8d2fa8', '#2fae3a', '#dd1a21', '#1450c4', '#ff7e14', '#6f777e'],
-    cam: { fov: 32, dir: [-.1, .3, 1], sway: .7 }, die: 'tumble', sound: { wave: 'square', base: 147, vol: .5 }, part: { size: .3, grav: -22, shape: 1 },
+    cam: { fov: 32, dir: [-.1, .3, 1], sway: .7 }, die: 'tumble', part: { size: .3, grav: -22, shape: 1 },
     build(k) {
       k.env('#ffffff', '#d9b36a', .55);
       k.scene.background = new THREE.Color('#ffc50f');
@@ -162,7 +162,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
     id: 'biomas', name: 'Biomas', desc: 'Cubos de hierba, lava y hielo en una isla del cielo',
     font: '"Silkscreen"', ui: { ink: '#ffffff', bg: '#5cb8f2', btn: 'rgba(30,48,66,.82)', btnInk: '#ffffff', go: '#4c9a2a', goInk: '#fff', r: '4px', hud: 'rgba(20,38,56,.6)' },
     colors: ['#8fe3f5', '#f0d264', '#a15be0', '#5fb53a', '#f2571c', '#2f62d8', '#a8692f', '#8a8a8a'],
-    cam: { fov: 38, dir: [.16, .34, 1], sway: 1.3 }, die: 'crumble', sound: { wave: 'square', base: 165, vol: .5 }, part: { size: .42, grav: -20, shape: 1 },
+    cam: { fov: 38, dir: [.16, .34, 1], sway: 1.3 }, die: 'crumble', part: { size: .42, grav: -20, shape: 1 },
     build(k) {
       k.add(Kit.sky(`c=mix(vec3(.72,.91,.98),vec3(.2,.56,.93),smoothstep(-.3,.5,p.y));vec2 s=p-vec2(.16,.36);float d=max(abs(s.x),abs(s.y));c=mix(c,vec3(1.,.97,.75),step(d,.05));c+=vec3(1.,.9,.6)*.25*step(d,.075);`));
       k.add(new THREE.HemisphereLight('#e8f6ff', '#8f8a6a', 1.7), Kit.sun('#fff3d6', 2.4, -8, 14, 12, 2));
@@ -203,7 +203,7 @@ vec3 lead=vec3(.12,.1,.12)+vec3(.35,.3,.28)*smoothstep(.02,.0,abs(d-.012))*step(
     id: 'orbita', name: 'Órbita', desc: 'Planetas en fila hacia un agujero negro',
     font: '"Michroma"', ui: { ink: '#eaf6ff', bg: '#03070f', btn: 'rgba(10,26,40,.75)', btnInk: '#a8e6ff', go: '#e8f4ff', goInk: '#06121e', r: '40px' },
     colors: ['#a6e8ff', '#ffc94d', '#e8b98a', '#45c98a', '#e2563a', '#3f7dff', '#c58cff', '#9c948c'],
-    cam: { fov: 40, dir: [-.05, .04, 1], sway: 1.6 }, bloom: .8, glowFrom: .72, die: 'hole', spin: .7, sound: { wave: 'sine', base: 175, vol: 1.5 }, part: { add: 1, size: .3, grav: 0 },
+    cam: { fov: 40, dir: [-.05, .04, 1], sway: 1.6 }, bloom: .8, glowFrom: .72, die: 'hole', spin: .7, part: { add: 1, size: .3, grav: 0 },
     build(k) {
       k.add(Kit.sky(`vec2 q=p*2.;float a=.5;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;float n=fbm(q*1.6+fbm(q*2.+t*.02)*1.5),m=fbm(q*3.+9.-t*.01);float band=exp(-pow(q.y*1.5+n*.8-.35,2.)*2.2);
 c=vec3(.008,.018,.045)+band*mix(vec3(.02,.24,.36),vec3(.75,.2,.22),smoothstep(.3,.62,m))*n*1.25;c+=vec3(1.,.75,.5)*pow(band*n,4.)*1.6;
@@ -235,7 +235,7 @@ for(int i=0;i<3;i++){float s=70.+float(i)*60.;vec2 g=floor(p*s),f=fract(p*s)-.5;
     id: 'tinta', name: 'Tinta', desc: 'Pincel y montañas sobre papel de arroz',
     font: '"Yuji Boku"', ui: { ink: '#1d1a18', bg: '#efe5d0', btn: 'rgba(255,251,240,.75)', btnInk: '#1d1a18', go: '#c22d1c', goInk: '#fff', r: '50% 46% 52% 48%' },
     colors: ['#1d1a18', '#c22d1c', '#6d675f', '#2f5d6e', '#8f2417', '#3b3633', '#b08a4a', '#a39d92'],
-    cam: { fov: 36, dir: [0, 0, 1], sway: 1.4 }, die: 'ink', sound: { wave: 'sine', base: 220, vol: 1.6 }, part: { size: .75, grav: -1, shape: 3 },
+    cam: { fov: 36, dir: [0, 0, 1], sway: 1.4 }, die: 'ink', part: { size: .75, grav: -1, shape: 3 },
     build(k) {
       k.add(Kit.sky(`c=vec3(.945,.905,.825)-.05*fbm(p*vec2(90.,14.))-.03*fbm(p*8.);float d=length(p-vec2(.1,.3));c=mix(c,vec3(.8,.19,.12),smoothstep(.092,.088,d+.004*noise(p*60.))*(.8+.2*fbm(p*20.)));
 for(int i=0;i<4;i++){float f=float(i),x=p.x*(1.6+f*.5)+f*7.3+t*.004*(f+1.);float h=.24-f*.17+(fbm(vec2(x*2.2,f))-.5)*(.42-f*.03)+abs(noise(vec2(x*5.,f+4.))-.5)*.07;float e=h-p.y;float w=smoothstep(0.,.006,e)*exp(-max(e,0.)*(7.-f))*(.32+f*.17);w*=.72+.5*fbm(vec2(p.x*24.,p.y*7.+f*3.));w+=smoothstep(.007,0.,abs(e-.003))*.22*noise(vec2(p.x*30.,f));c=mix(c,vec3(.13,.14,.16),clamp(w,0.,.92));}
@@ -276,7 +276,7 @@ float mist=fbm(vec2(p.x*3.-t*.03,p.y*7.));c=mix(c,vec3(.95,.92,.85),smoothstep(.
     id: 'magma', name: 'Magma', desc: 'Obsidiana que se agrieta sobre un lago de lava',
     font: '"Bungee"', ui: { ink: '#ffe9d2', bg: '#140504', btn: 'rgba(38,12,8,.82)', btnInk: '#ffae5c', go: '#ff5a14', goInk: '#1c0500', r: '10px' },
     colors: ['#38c8ff', '#ffd21f', '#e04cff', '#4dff7a', '#ff2a12', '#5a6bff', '#ff8412', '#8f7f78'],
-    cam: { fov: 44, dir: [.08, .16, 1], sway: 1 }, bloom: .95, glowFrom: .62, die: 'melt', sound: { wave: 'sawtooth', base: 98, vol: .7 }, part: { add: 1, size: .34, grav: 5 },
+    cam: { fov: 44, dir: [.08, .16, 1], sway: 1 }, bloom: .95, glowFrom: .62, die: 'melt', part: { add: 1, size: .34, grav: 5 },
     build(k) {
       k.add(Kit.sky(`float n=fbm(p*5.);c=mix(vec3(.34,.07,.02),vec3(.05,.015,.02),smoothstep(-.35,.35,p.y+n*.2));c+=vec3(.7,.17,.02)*exp(-abs(p.y+.3)*7.)*(.5+.5*fbm(vec2(p.x*4.,p.y*3.-t*.25)));
 for(int i=0;i<3;i++){float f=float(i),r=fbm(vec2(p.x*(5.+f*2.)+f*9.,f*3.))*.36;float top=-.36+r+abs(p.x)*(.75-f*.12)-f*.07;float e=top-p.y;if(e>0.){c=mix(vec3(.2,.05,.03),vec3(.035,.012,.015),f*.4)*(.6+fbm(p*26.)*.8);c+=vec3(1.,.35,.05)*exp(-e*70.)*.32;}}
@@ -298,7 +298,7 @@ float g=smoothstep(.13,.0,n)+smoothstep(.07,.0,n2)*.4;o+=c*exp(-n*7.)*.6*pl;o=mi
     id: 'pixel', name: 'Píxel', desc: 'Consola de bolsillo con cuatro tonos y trama',
     font: '"Press Start 2P"', ui: { ink: '#16240f', bg: '#b9cc62', btn: '#16240f', btnInk: '#cfe07a', go: '#16240f', goInk: '#cfe07a', r: '0px', hud: '#cfe07a' },
     colors: ['#000000', '#555555', '#000000', '#555555', '#000000', '#555555', '#000000', '#555555'], lcd: ['#16240f', '#46622a', '#8aa544', '#cfe07a'],
-    cam: { fov: 4, dir: [0, 0, 1], sway: 0 }, die: 'blink', sound: { wave: 'square', base: 262, vol: .55 }, part: { size: .4, grav: -16, shape: 1 },
+    cam: { fov: 4, dir: [0, 0, 1], sway: 0 }, die: 'blink', part: { size: .4, grav: -16, shape: 1 },
     build(k) {
       k.scene.background = new THREE.Color('#d8d8d8');
       k.add(new THREE.AmbientLight('#fff', .5), Kit.sun('#fff', 2.8, -6, 8, 6));

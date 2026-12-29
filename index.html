@@ -15,8 +15,9 @@
 
 <header id="brand">
   <h1>Tetrix</h1>
-  <button id="snd" class="ico" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
+  <button id="snd" class="ico" aria-label="Sonido" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
 </header>
+<div id="mix" role="group" aria-label="Sonido" hidden><button id="muOn" role="switch">Música<i></i></button><button id="fxOn" role="switch">Efectos<i></i></button></div>
 
 <section id="hud" aria-label="Marcador">
   <button id="hold" class="slot" aria-label="Guardar pieza"><small>Guardar</small></button>
@@ -55,6 +56,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/game.js"></script>
+<script src="js/songs.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/themes.js"></script>

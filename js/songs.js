@@ -1,0 +1,98 @@
+// Partituras originales, una por mundo. Todo es composición propia, sin samples ni melodías ajenas.
+//
+// chords: un acorde por compás ("A|B" reparte el compás en dos).
+// mel: melodía, un texto por compás; "." silencio, "-" prolonga la nota anterior.
+// arp: índices de las notas del acorde. bass: R fundamental, 5 quinta, 8 octava.
+// drums: x fuerte, o suave. Cada parte: [instrumento, volumen, reverb, eco, panorama].
+const SONGS = {
+  neon: { // synthwave tranquilo, la menor
+    bpm: 92, room: 2.4, echo: [.75, .35], gain: 0.85,
+    chords: 'Am7 Fmaj7 Cmaj7 G6 Am7 Fmaj7 Dm7 Em7 Fmaj7 G6 Am7 Cmaj7 Fmaj7 G6 Am7 Am7',
+    mel: ['E5 - - - D5 C5 - .', 'A4 - - - C5 - - .', 'G4 - - C5 - - E5 -', 'D5 - - - B4 - - .', 'E5 - - - G5 E5 - .', 'C5 - - - A4 - - .', 'D5 - - F5 - - E5 D5', 'B4 - - - - . . .',
+      'A5 - G5 - E5 - C5 -', 'D5 - - - G5 - - -', 'E5 - - C5 - - A4 -', 'G4 - - - . . E5 G5', 'A5 - G5 - E5 - C5 -', 'G5 - - D5 - - B4 -', 'C5 - - B4 - - A4 -', 'A4 - - - - . . .'],
+    bass: 'R . R R . R 8 . R . R R . 5 8 .', arp: '0 2 4 2 5 4 2 4 0 2 4 2 5 4 2 1',
+    drums: { kick: 'x.......x.o.....', snare: '....x.......x...', hat: 'o.x.o.x.o.x.o.xo' },
+    parts: { pad: ['saw', .1, .5, 0, 0], mel: ['lead', .17, .45, .45, .1], arp: ['pluck', .075, .3, .4, -.35], bass: ['synbass', .26, 0, 0, 0], drums: ['', .5, .15, 0, 0] },
+  },
+  gominola: { // swing de caja de juguetes, do mayor
+    bpm: 104, swing: .3, room: 1.2, echo: [.5, .2], gain: 1.45,
+    chords: 'C6 Am7 Dm7 G7 C6 A7 Dm7 G7 F6 Fm6 Em7 A7 Dm7 G7 C6 C6|G7',
+    mel: ['E5 . G5 . A5 G5 . E5', 'C5 . E5 . . D5 C5 .', 'D5 . F5 . A5 . F5 .', 'D5 . B4 . . . G4 .', 'E5 . G5 . C6 . G5 .', 'A5 . G5 . E5 . C#5 .', 'D5 . E5 F5 . A5 . F5', 'G5 . F5 . D5 . B4 .',
+      'C6 . A5 . F5 . A5 .', 'C6 . Ab5 . F5 . D5 .', 'G5 . E5 . B4 . E5 .', 'G5 . E5 . C#5 . E5 .', 'F5 . A5 . D5 . F5 .', 'E5 . D5 . B4 . D5 .', 'C5 . E5 . G5 . E5 .', 'C5 - . . . G4 A4 B4'],
+    bass: 'R . . . 5 . . . 8 . . . 5 . . .', arp: '. . 2 . . . 4 . . . 2 . . 3 4 .',
+    drums: { kick: 'x.......x.......', snap: '....x.......x...', shaker: 'o.o.x.o.o.o.x.oo' },
+    parts: { pad: ['keys', .09, .3, 0, .15], mel: ['marimba', .24, .3, .15, 0], mel2: ['musicbox', .1, .5, .25, .3], arp: ['pizz', .13, .3, 0, -.3], bass: ['upright', .34, .05, 0, 0], drums: ['', .42, .1, 0, 0] },
+  },
+  vitral: { // danza de clave y coro en tres por cuatro, re menor
+    bpm: 84, beats: 3, room: 4.5, echo: [1, .15], gain: 0.95,
+    chords: 'Dm Gm C F Bb Gm6 A A7 Dm C Bb F Gm Dm A7 Dm',
+    mel: ['A5 - - - F5 -', 'G5 - - - Bb5 -', 'E5 - - - G5 -', 'F5 - - - C5 -', 'D5 - - - F5 -', 'E5 - - D5 E5 -', 'C#5 - - - E5 -', 'A4 - - - - .',
+      'D5 - - - A5 -', 'G5 - - - E5 -', 'F5 - - - D5 -', 'C5 - - - A4 -', 'Bb4 - - - D5 -', 'F5 - - E5 D5 -', 'E5 - - - C#5 -', 'D5 - - - - .'],
+    bass: 'R . . . . . 5 . . . 8 .', arp: '0 1 2 3 4 3 5 4 3 2 1 2',
+    drums: { bell: 'o...........' },
+    parts: { pad: ['choir', .13, .7, 0, 0], mel: ['organ', .13, .6, 0, .1], arp: ['harpsi', .12, .4, 0, -.2], bass: ['organ', .13, .3, 0, 0], drums: ['', .3, .8, 0, 0] },
+  },
+  papel: { // lo-fi con kalimba, fa mayor
+    bpm: 78, swing: .24, room: 1.5, echo: [.75, .25], gain: 1.3, crackle: .02,
+    chords: 'Fmaj7 Dm7 Gm7 C7 Am7 Dm7 Gm7 C7 Bbmaj7 Am7 Gm7 Fmaj7 Bbmaj7 C7 Fmaj7 C7',
+    mel: ['A4 . C5 . E5 - D5 C5', 'A4 - - . F4 . A4 .', 'Bb4 . D5 . F5 - D5 .', 'E5 - - . C5 . G4 .', 'C5 . E5 . G5 - E5 .', 'F5 - D5 . A4 - . .', 'G4 . Bb4 . D5 - C5 Bb4', 'G4 - - - . . . .',
+      'D5 . F5 . A5 - F5 .', 'E5 - C5 . A4 - . .', 'Bb4 . D5 . G5 - F5 D5', 'C5 - - . A4 - . .', 'D5 . F5 . A5 - D5 .', 'G5 - E5 . C5 . E5 .', 'A4 . C5 . A5 - - -', '. . . . . . . .'],
+    bass: 'R . . . . . 5 . 8 . . . . . R .', arp: '. . . 3 . . 1 . . . 4 . . 2 . .',
+    drums: { kick: 'x......o..x.....', brush: '....x.......x..o', shaker: 'o.o.o.o.o.o.o.o.' },
+    parts: { pad: ['keys', .13, .25, 0, 0], mel: ['kalimba', .21, .35, .25, .1], arp: ['pizz', .09, .3, .2, -.35], bass: ['upright', .36, .05, 0, 0], drums: ['', .45, .1, 0, 0] },
+  },
+  ladrillos: { // paseo juguetón de ukelele, palmas y silbido, sol mayor
+    bpm: 100, swing: .14, room: .9, echo: [.5, .15], gain: 1.6,
+    chords: 'G F C G G F C D Em C G D Em C D7 G',
+    mel: ['G5 . D5 G5 . A5 B5 .', 'A5 . F5 . C5 . . .', 'E5 . G5 . C5 E5 . .', 'D5 - - . . . . .', 'G5 . D5 G5 . A5 B5 .', 'C6 . A5 . F5 . . .', 'G5 . E5 . C5 . E5 .', 'F#5 - - . D5 . . .',
+      'B5 . G5 . E5 . G5 .', 'C6 . G5 . E5 . . .', 'B5 . D5 . G5 . B5 .', 'A5 - - . F#5 . . .', 'E5 . G5 . B5 . G5 .', 'E5 . G5 . C6 . . .', 'A5 . F#5 . D5 . F#5 .', 'G5 - - . . . . .'],
+    bass: 'R . . R . . 5 . R . . . 5 . 8 .', arp: '0+1+2 . . 1+2+3 . . 1+2+3 . 0+1+2 . . 1+2+3 . . 2+3 1',
+    drums: { kick: 'x.....o.x.......', clap: '....x.......x...', block: '..o...x...o..x..', shaker: 'o.o.o.o.o.o.o.o.' },
+    parts: { mel: ['whistle', .14, .35, .15, .1], arp: ['uke', .14, .2, 0, -.2], bass: ['upright', .36, .05, 0, 0], drums: ['', .42, .12, 0, 0], pad: ['keys', .05, .2, 0, .3] },
+  },
+  biomas: { // piano de fieltro al amanecer, re mayor
+    bpm: 66, room: 3.4, echo: [1, .25], gain: 0.62, wind: .012,
+    chords: 'Dadd9 Bm7 Gmaj7 A6 Dadd9 F#m7 Gmaj7 A6 Bm7 Gmaj7 Dadd9 A Gmaj7 Em7 Asus4 A',
+    mel: ['F#5 - - - E5 - D5 -', 'A4 - - - - - D5 -', 'B4 - - - F#5 - - -', 'E5 - - - - - . .', 'F#5 - - - A5 - - -', 'E5 - - - C#5 - - -', 'D5 - - - B4 - - -', 'C#5 - - - - - . .',
+      'D5 - - F#5 - - B5 -', 'A5 - - - F#5 - - -', 'E5 - D5 - A4 - - -', 'C#5 - - - E5 - - -', 'B4 - - D5 - - F#5 -', 'E5 - - - G5 - - -', 'E5 - - - D5 - - -', 'C#5 - - - - - . .'],
+    bass: 'R . . . . . . . 5 . . . . . . .', arp: '0 . 2 . 3 . 4 . 3 . 2 . 4 . 2 .',
+    drums: { shaker: '....o.......o...' },
+    parts: { pad: ['air', .11, .6, 0, 0], mel: ['felt', .32, .55, .2, .08], arp: ['felt', .1, .5, .2, -.25], bass: ['felt', .24, .3, 0, 0], drums: ['', .22, .3, 0, 0] },
+  },
+  orbita: { // ambiental flotante, mi menor con color lidio
+    bpm: 60, room: 6, echo: [.75, .5], gain: 0.52,
+    chords: 'Cmaj7 D6 Bm7 Em7 Cmaj7 D6 Em7 Em7 Am7 Bm7 Cmaj7 D6 Am7 Bm7 Em7 Em7',
+    mel: ['B5 - - - . G5 - -', 'F#5 - - - . . . .', 'D5 - - - F#5 - - -', 'G5 - - - . . . .', 'E5 - - - B5 - - -', 'A5 - - - . F#5 - -', 'G5 - - - B5 - - -', '. . . . E6 - - -',
+      'G5 - - - . E5 - -', 'A5 - - - F#5 - - -', 'E5 - - - G5 - - -', 'F#5 - - - . . . .', 'E5 - - - C6 - - -', 'B5 - - - F#5 - - -', 'G5 - - - . E5 - -', '. . . . . . . .'],
+    bass: 'R . . . . . . . . . . . . . . .', arp: '0 . . 2 . . 4 . . 5 . . 3 . . .',
+    drums: { heart: 'x..o............' },
+    parts: { pad: ['air', .15, .7, .1, 0], mel: ['bell', .15, .7, .55, .15], arp: ['glass', .07, .6, .6, -.4], bass: ['drone', .24, .2, 0, 0], drums: ['', .3, .2, 0, 0] },
+  },
+  tinta: { // koto y flauta, escala japonesa en re
+    bpm: 62, room: 3.2, echo: [1, .2], gain: 0.95, wind: .01,
+    chords: 'D5 Bbmaj7 A5 D5 D5 F Bbmaj7 A5 F Bb D5 A5 Bbmaj7 F A5 D5',
+    mel: ['A5 - - - - - Bb5 A5', 'F5 - - - - - D5 -', 'E5 - - - - . . .', '. . . . A4 - D5 -', 'E5 - F5 - A5 - - -', 'A5 - - - F5 - - -', 'F5 - - E5 D5 - - -', 'E5 - - - - - . .',
+      'C6 - - - A5 - - -', 'Bb5 - - A5 F5 - - -', 'D5 - - - A5 - - -', 'E5 - - - - - . .', 'D5 - - F5 - - D5 -', 'A5 - - - C6 - - -', 'A5 - - - E5 - - -', 'D5 - - - - - . .'],
+    bass: 'R . . . . . . . . . 5 . . . . .', arp: '0 . 2 3 4 . . . 3 . 2 . 4 5 . .',
+    drums: { taiko: 'x...............', block: '............o.o.' },
+    parts: { pad: ['air', .07, .6, 0, 0], mel: ['flute', .17, .55, .15, .12], arp: ['koto', .24, .4, .15, -.25], bass: ['koto', .26, .3, 0, 0], drums: ['', .42, .5, 0, 0] },
+  },
+  magma: { // percusión ritual y metal templado, mi frigio
+    bpm: 84, room: 2.8, echo: [.75, .3], gain: 1.35, rumble: .035,
+    chords: 'Em F Em Dm Em F G Em Am F Dm Em Am F Dm Em',
+    mel: ['E4 . G4 . B4 . A4 G4', 'A4 . F4 . C5 . . .', 'B4 . G4 . E4 . . .', 'F4 . A4 . D5 . . .', 'E5 . D5 . B4 . G4 .', 'A4 . C5 . F5 . . .', 'D5 . B4 . G4 . . .', 'E4 - - - . . . .',
+      'C5 . E5 . A5 . E5 .', 'F5 . C5 . A4 . . .', 'D5 . F5 . A5 . F5 .', 'G5 . E5 . B4 . . .', 'C5 . E5 . A4 . C5 .', 'A4 . C5 . F5 . D5 C5', 'D5 . A4 . F4 . . .', 'E4 - - - . . . .'],
+    bass: 'R . . R . . R . R . . R . . 5 .', arp: '. . 0 . . 2 . . 1 . . 3 . . 2 .',
+    drums: { taiko: 'x..o..x...x.o...', tom: '....o..o.....o.o', shaker: 'x.oox.oox.oox.oo' },
+    parts: { pad: ['choir', .09, .6, 0, 0], mel: ['steel', .2, .45, .3, .1], arp: ['kalimba', .12, .4, .3, -.35], bass: ['synbass', .22, .1, 0, 0], drums: ['', .5, .3, 0, 0] },
+  },
+  pixel: { // chiptune alegre de cuatro canales, do menor
+    bpm: 120, room: .5, echo: [.75, .25], gain: 1.8,
+    chords: 'Cm Eb Bb F Cm Eb Ab G Ab Bb Cm Eb Ab Bb C C',
+    mel: ['G5 . Eb5 G5 . C6 . G5', 'Bb5 . G5 . Eb5 . . .', 'F5 . D5 F5 . Bb5 . F5', 'A5 . F5 . C5 . . .', 'G5 . Eb5 G5 . C6 . G5', 'Eb6 . Bb5 . G5 . . .', 'C6 . Ab5 . Eb5 . Ab5 .', 'G5 . B4 . D5 . . .',
+      'C6 . Eb6 . C6 . Ab5 .', 'D6 . Bb5 . F5 . . .', 'Eb6 . C6 . G5 . C6 .', 'Bb5 . G5 . Eb5 . . .', 'Ab5 . C6 . Eb6 . C6 .', 'Bb5 . D6 . F6 . D6 .', 'E6 . C6 . G5 . E5 .', 'C5 . G5 . C6 . . .'],
+    bass: 'R . 8 . R . 8 . R . 8 . 5 . 8 .', arp: '0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3',
+    drums: { chipk: 'x.......x.....o.', chips: '....x.......x...', chiph: '..o...o...o...o.' },
+    parts: { mel: ['pulse', .1, .1, .3, 0], arp: ['pulse2', .035, .1, .1, -.3], bass: ['tri', .24, 0, 0, 0], drums: ['', .3, 0, 0, 0] },
+  },
+};

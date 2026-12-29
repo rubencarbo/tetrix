@@ -4,7 +4,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('tetrix.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('tetrix.' + k, JSON.stringify(v)); } catch {} } };
   const nf = new Intl.NumberFormat('es-ES'), best = store.get('best', {});
   let view, th = THEMES[0], state = 'menu', bot, game, last = 0;
-  Sound.on = store.get('sound', true);
+  Sound.on = store.get('sound', true); Sound.music = store.get('music', true);
 
   const hear = g => (e, d) => {
     if (!view.th) return; // el bot rellena el tablero antes de montar el mundo
@@ -12,7 +12,7 @@
     if (e === 'clear') view.onClear(d);
     if (e === 'junk') { view.shake = Math.min(.3, .06 * d); view.reflow(g); }
     if (g !== game || state !== 'play') return;
-    Sound.play(e, d);
+    Sound.play(e, d, g.cur);
     if (e === 'lock') buzz(8);
     if (e === 'clear') { buzz(30); toast(['', '', 'Doble', 'Triple', '¡Tetrix!'][d.rows.length], d); }
     if (e === 'attack') say(`Ataque: ${d}`, $('toast').firstChild?.textContent);
@@ -43,7 +43,7 @@
     root.style.setProperty('--pop', u.pop || u.ink); root.style.setProperty('--pop-bg', u.popBg || u.bg);
     root.style.setProperty('--btn-ink', u.btnInk); root.style.setProperty('--go-ink', u.goInk); root.style.setProperty('--hud', u.hud || u.btn);
     root.style.setProperty('--font', th.font + ',system-ui,sans-serif'); document.body.dataset.theme = th.id;
-    title(); Net.theme(th.id); $('desc').textContent = th.desc; Sound.v = th.sound;
+    title(); Net.theme(th.id); Sound.theme(th.id); if (!quiet) Sound.play('pick'); $('desc').textContent = th.desc;
     [...$('strip').children].forEach((b, j) => { const on = THEMES[j] === th; b.setAttribute('aria-pressed', on); if (on) $('strip').scrollTo({ left: b.offsetLeft - ($('strip').clientWidth - b.clientWidth) / 2, behavior: quiet ? 'auto' : 'smooth' }); });
     const c = $('stage'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
     [demo, game].forEach(g => g && [...g.board.flat(), ...g.cur.cells].forEach(x => { if (x) x.px = undefined; }));
@@ -56,7 +56,7 @@
     view.resize({ l: 8, r: W - 8, t: top, b: Math.max(top + 120, bot) });
   }
   function show(s) {
-    state = s; document.body.dataset.state = s; const p = s === 'pause', o = s === 'over';
+    state = s; Sound.mood(s); $('mix').hidden = true; document.body.dataset.state = s; const p = s === 'pause', o = s === 'over';
     $('go').textContent = p ? 'Continuar' : o ? 'Otra partida' : 'Jugar';
     $('again').hidden = !p; $('home').hidden = s === 'menu';
     const b = Math.max(best[th.id] || 0, 0);
@@ -106,10 +106,10 @@
     if (!duel) return lobby('wait', foe?.online ? 'Rival conectado. Empezamos…' : Net.host ? 'Esperando a tu rival…' : 'Esperando al otro jugador…');
     duel.foe = foe; const L = foe?.live;
     if (state === 'play' && L?.n === duel.n) {
-      const d = (L.out || 0) - duel.got; if (d > 0) { duel.got += d; game.pending += d; Sound.play('hold'); buzz(40); }
+      const d = (L.out || 0) - duel.got; if (d > 0) { duel.got += d; game.pending += d; Sound.play('warn'); buzz(40); }
     }
     rival(foe);
-    if (R?.n === duel.n && R.loser && state === 'play') { duel.won = R.loser !== Net.uid; duel.asked = false; wins[duel.won ? 0 : 1]++; game.over = true; buzz(120); $('count').textContent = ''; Sound.play(duel.won ? 'clear' : 'over', { rows: [1, 2, 3, 4], combo: 0 }); show('over'); }
+    if (R?.n === duel.n && R.loser && state === 'play') { duel.won = R.loser !== Net.uid; duel.asked = false; wins[duel.won ? 0 : 1]++; game.over = true; buzz(120); $('count').textContent = ''; Sound.play(duel.won ? 'win' : 'over'); show('over'); }
     // Si el rival pierde la conexión, tiene 15 segundos para volver
     if (state === 'play' && !foe?.online) gone ||= setTimeout(() => { gone = 0; if (duel && state === 'play' && !duel.foe?.online) Net.lose(Net.foe); }, 15000);
     else { clearTimeout(gone); gone = 0; }
@@ -125,7 +125,7 @@
   // El duelo avanza con el reloj común, también con la pestaña en segundo plano
   function duelStep() {
     const now = Net.now(), left = duel.at - now; const c = left > 0 ? String(Math.min(3, Math.ceil(left / 1000))) : left > -700 ? '¡Ya!' : '';
-    if ($('count').textContent !== c) { $('count').textContent = c; if (c) Sound.play('rotate'); }
+    if ($('count').textContent !== c) { $('count').textContent = c; if (c) Sound.play(left > 0 ? 'count' : 'go'); }
     game.rush = 1 + Math.floor(Math.max(0, now - duel.at) / 30000); // sube la velocidad cada 30 s
     for (let ms = Math.min(120000, now - duel.t); ms > 0 && !game.over; ms -= 50) game.tick(Math.min(50, ms) / 1000);
     duel.t = Math.max(duel.t, now); send();
@@ -170,8 +170,13 @@
   }; $('go').onclick = start;
   $('again').onclick = () => { game = make(); show('play'); };
   $('home').onclick = () => { if (duel) return quit(); game = null; view.dying = []; show('menu'); };
-  const snd = () => { $('snd').setAttribute('aria-pressed', Sound.on); $('snd').setAttribute('aria-label', Sound.on ? 'Silenciar' : 'Activar sonido'); };
-  $('snd').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on); if (Sound.on) Sound.wake(); snd(); }; snd();
+  const snd = () => {
+    $('snd').setAttribute('aria-pressed', Sound.on || Sound.music); $('fxOn').setAttribute('aria-checked', Sound.on); $('muOn').setAttribute('aria-checked', Sound.music);
+  };
+  $('snd').onclick = () => { $('mix').hidden = !$('mix').hidden; };
+  $('muOn').onclick = () => { Sound.setMusic(!Sound.music); store.set('music', Sound.music); snd(); };
+  $('fxOn').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on); Sound.wake(); Sound.play('pick'); snd(); };
+  addEventListener('pointerdown', e => { if (!e.target.closest('#mix,#snd')) $('mix').hidden = true; }); snd();
 
   // Gestos: arrastrar mueve, tocar gira, deslizar rápido abajo suelta, arriba guarda. En portada, deslizar cambia de mundo.
   let g = null; const st = $('stage');
@@ -201,14 +206,16 @@
     if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') show('play');
   });
   addEventListener('keyup', e => release(e.code)); addEventListener('blur', () => { Object.keys(timers).forEach(release); pause(); });
-  document.addEventListener('visibilitychange', () => document.hidden && pause());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); Sound.hush(document.hidden); });
+  for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, () => Sound.wake(), { passive: true }); // la música arranca con el primer toque
 
   // --- Arranque ---
   THEMES.forEach((t, i) => { const b = document.createElement('button'), im = new Image(); im.src = `thumbs/${t.id}.jpg`; im.alt = ''; im.width = 62; im.height = 84; const s = document.createElement('span'); s.textContent = t.name; b.append(im, s); b.onclick = () => { if (THEMES[i] !== th) pick(i); }; $('strip').append(b); });
   const hud = { hold: $('hold'), next: $('next') };
+  let feel = 0;
   function loop(now) {
     requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = Math.min(.05, Math.max(0, raw)); last = now;
-    if (state === 'play') { if (duel) duelStep(); else game.tick(dt); stats(); } else if (state === 'menu' || state === 'lobby') bot.tick(dt);
+    if (state === 'play') { if (duel) duelStep(); else game.tick(dt); stats(); if (now - feel > 400) { feel = now; let h = 0; game.board.forEach((r, y) => { if (y < VISIBLE && r.some(Boolean)) h = y; }); Sound.mood('play', Math.max(game.level, game.rush), Math.max(0, (h - 8) / 9)); } } else if (state === 'menu' || state === 'lobby') bot.tick(dt);
     view.frame(state === 'menu' || state === 'lobby' || !game ? demo : game, dt, state === 'play' ? hud : null); view.adapt(raw);
   }
   function boot(d = {}) {

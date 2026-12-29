@@ -4,12 +4,14 @@
 // rooms/{código}: created, host, guest, round:{n, seed, at, loser}, p:{uid:{online, theme, again, live}}
 // live:{n, b: tablero, c: pieza en juego, s: puntos, l: líneas, out: basura total enviada}
 const Net = {
+  // Dirección de la base de datos (región europea), por si init.json no la incluye. No es un dato secreto.
+  dbURL: 'https://t-trix-default-rtdb.europe-west1.firebasedatabase.app',
   cfg: null, db: null, uid: null, code: null, host: false, skew: 0, room: null, on: () => {},
   local: ['localhost', '127.0.0.1'].includes(location.hostname),
 
   // ¿La página está en Firebase Hosting?
   async probe() {
-    try { const r = await fetch('/__/firebase/init.json'); if (r.ok) this.cfg = await r.json(); } catch {}
+    try { const r = await fetch('/__/firebase/init.json'); if (r.ok) this.cfg = await r.json(); if (this.cfg?.projectId === 't-trix') this.cfg.databaseURL ||= this.dbURL; } catch {}
     return !!this.cfg?.projectId;
   },
   script: src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('No se pudo cargar la conexión. Revisa tu red.')); document.head.append(s); }),

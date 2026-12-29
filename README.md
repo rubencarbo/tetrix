@@ -6,6 +6,8 @@ Juego de bloques para móvil hecho con Three.js, con 10 mundos visuales. Sin com
 - `js/themes.js`: los 10 mundos; para añadir otro, agrega un objeto a `THEMES` y su miniatura en `thumbs/`
 - `js/kit.js`: shaders, geometrías, texturas y posprocesado
 - `js/view.js`: dibujo de la partida, encuadre, animaciones y partículas
+- `js/songs.js`: las 10 partituras originales
+- `js/audio.js`: sintetizador, música adaptativa y efectos de cada mundo
 - `js/net.js`: duelo online (salas, presencia y mensajes en Firebase Realtime Database)
 - `js/main.js`: interfaz, gestos y teclado
 
@@ -13,12 +15,13 @@ Three.js se carga desde jsDelivr (0.160.0).
 
 ## Publicar en Firebase
 
+El proyecto es `t-trix` (`.firebaserc`).
+
 1. En la [consola de Firebase](https://console.firebase.google.com): crea el proyecto, registra una **app web**, crea una **Realtime Database** (en modo bloqueado) y activa **Authentication > Anónimo**.
 2. En esta carpeta:
 
 ```bash
 npx firebase-tools login
-npx firebase-tools use --add
 npx firebase-tools deploy --only hosting,database
 ```
 
