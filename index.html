@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tetrix 3D</title>
+<meta name="claude:search" content="Juego de bloques que caen, al estilo Tetris, en 3D con Three.js y pensado para el móvil. Se elige entre diez mundos visuales (neón, gominola, vitral, papel, ladrillos, biomas, órbita, tinta, magma y píxel), se ve cada demo jugando sola y se juega con gestos, botones o teclado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee&family=Caprasimo&family=Grenze+Gotisch:wght@700&family=Michroma&family=Outfit:wght@400;600;700&family=Press+Start+2P&family=Silkscreen&family=Tilt+Neon&family=Titan+One&family=Yuji+Boku&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="load">
+<canvas id="stage" aria-label="Tablero de juego"></canvas>
+<p id="load">Preparando los diez mundos…</p>
+
+<header id="brand">
+  <h1>Tetrix</h1>
+  <button id="snd" class="ico" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
+</header>
+
+<section id="hud" aria-label="Marcador">
+  <button id="hold" class="slot" aria-label="Guardar pieza"><small>Guardar</small></button>
+  <div id="stats"><strong id="score">0</strong><span id="meta">Nivel 1 · 0 líneas</span></div>
+  <div id="next" class="slot"><small>Siguientes</small></div>
+  <button id="pause" class="ico" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></svg></button>
+</section>
+<div id="toast" aria-live="polite"></div>
+
+<nav id="pad" aria-label="Controles">
+  <button data-a="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></svg></button>
+  <button data-a="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7"/></svg></button>
+  <button data-a="down" aria-label="Bajar"><svg viewBox="0 0 24 24"><path d="m5 9.500 7 7 7-7"/></svg></button>
+  <button data-a="drop" aria-label="Soltar"><svg viewBox="0 0 24 24"><path d="M12 3v11m-6-5 6 6 6-6M5 20h14"/></svg></button>
+  <button data-a="rotate" class="main" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg></button>
+</nav>
+
+<section id="panel">
+  <div id="info">
+    <div><h2 id="name">Neón</h2><p id="desc"></p><p id="note" hidden></p></div>
+    <div id="acts"><button id="go">Jugar</button><button id="again" class="alt" hidden>Reiniciar</button><button id="home" class="alt" hidden>Salir</button></div>
+  </div>
+  <div id="strip" role="group" aria-label="Elige un mundo"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/view.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
